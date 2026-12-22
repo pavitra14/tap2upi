@@ -49,6 +49,14 @@
         <h1 id="hero-title">A UPI pay button for your link in bio.</h1>
         <p class="lede">Make one https link and put it on Linktree, your Instagram bio or WhatsApp. When someone taps it, their UPI app opens with your UPI ID and amount already filled in.</p>
 
+        <aside class="notice" role="note" aria-labelledby="notice-title">
+          <svg class="notice__icon" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 10v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="11" cy="6.6" r="1.1" fill="currentColor"/></svg>
+          <div>
+            <p class="notice__title" id="notice-title">Use a business UPI ID if you can</p>
+            <p>Some UPI apps block payments that start from a link to a personal UPI ID, even small ones. In our test Google Pay and Paytm blocked it and CRED paid. A business or merchant UPI ID should avoid the block. Payers can always copy your UPI ID from the pay page and pay from inside their app.</p>
+          </div>
+        </aside>
+
         <form class="form" id="form" novalidate autocomplete="off">
           <div class="field">
             <label for="pa">Your UPI ID</label>
@@ -145,7 +153,6 @@
     <section class="band" aria-labelledby="limits-title">
       <h2 id="limits-title">Good to know before you share it</h2>
       <ul class="facts">
-        <li><p><strong>Business UPI IDs work best.</strong> Some UPI apps block payments that start from a link to a personal UPI ID, even small ones. In our test Google Pay said “bank limit reached”, Paytm cited its “risk policy”, and CRED paid. A merchant ID from your bank or a business app avoids this. The pay page always shows your UPI ID to copy and a QR code as a fallback.</p></li>
         <li><p><strong>Tap2Upi never touches the money.</strong> Payments go from the payer's UPI app to your bank. There's no account, no fee and no server storing your details: everything lives in the link.</p></li>
         <li><p><strong>Check that you got paid in your own UPI app.</strong> A link can't confirm a payment, so look for the credit before you deliver.</p></li>
         <li><p><strong>Instagram and other in-app browsers</strong> usually open UPI apps fine. If one doesn't, the payer can open the page in their browser.</p></li>
@@ -203,7 +210,7 @@ tap2upi.pavitra.dev/asha@okaxis?n=Asha&amp;o=50,100,200   tip jar</code></pre>
         </details>
         <details>
           <summary>Why does my UPI app say the bank limit was exceeded?</summary>
-          <p>Some apps block link payments to personal UPI IDs as an anti-fraud rule, whatever the amount. Google Pay calls it a bank limit and Paytm a risk policy; CRED paid in our test. Paying a business UPI ID, trying another app, or paying from inside the app by UPI ID avoids it.</p>
+          <p>Some apps block link payments to personal UPI IDs as an anti-fraud rule, whatever the amount. Google Pay calls it a bank limit and Paytm a risk policy; CRED paid in our test. Trying another app or paying from inside the app by UPI ID gets around it, and a business UPI ID should avoid it.</p>
         </details>
       </div>
     </section>

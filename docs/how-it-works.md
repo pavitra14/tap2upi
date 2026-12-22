@@ -34,7 +34,7 @@ What we saw on a real Android phone (December 2026), paying a personal UPI ID th
 The link was identical in all three, so the difference is each app's own policy. Apps change these rules without notice; if you see something different, please [open an issue](https://github.com/pavitra14/tap2upi/issues) with the app, its version and what it said.
 
 What helps:
-- Use a **merchant or business UPI ID**. Many banks and business payment apps offer one.
+- Use a **merchant or business UPI ID**. This should avoid the block, though we haven't confirmed it in a test yet. Many banks and business payment apps offer one.
 - The payer can try another UPI app.
 - The payer can copy your UPI ID from the page and pay it from inside their app. Typing or pasting a UPI ID inside the app isn't affected by this rule.
 - The payer can scan the QR code from another phone.

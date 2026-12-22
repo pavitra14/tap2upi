@@ -17,6 +17,9 @@ One https link opens Google Pay, PhonePe, Paytm, BHIM or any UPI app with your U
 
 </div>
 
+> [!IMPORTANT]
+> **Use a business UPI ID if you can.** Some UPI apps block payments that start from a link to a personal UPI ID, even small ones. In our test Google Pay said "bank limit reached", Paytm said "payment failed due to risk policy", and CRED paid. A business or merchant UPI ID should avoid the block. Payers can always copy your UPI ID from the pay page and pay from inside their app. [Details](docs/how-it-works.md#when-a-payment-fails).
+
 ## Why
 
 Linktree and most link-in-bio tools only accept `https://` links, so you can't paste a `upi://pay` link as a button. Tap2Upi gives you an https link to a tiny pay page. The page hands your payment details to the visitor's UPI app.
@@ -69,7 +72,6 @@ Every version also shows the UPI ID with a copy button, and a QR code.
 
 ## Things to know
 
-- **Business UPI IDs work best.** Some UPI apps block payments that start from a link to a *personal* UPI ID, even for small amounts. In our test Google Pay said "bank limit reached", Paytm said "payment failed due to risk policy", and CRED paid. This is a rule inside the payer's app, and no link format gets around it. A merchant or business UPI ID avoids it. The page always offers the UPI ID to copy and a QR code as a fallback. [Details](docs/how-it-works.md#when-a-payment-fails).
 - **A link can't confirm a payment.** Check your own UPI app for the credit.
 - **In-app browsers** (Instagram, Linktree's own viewer) usually hand UPI links to the app. If one doesn't, the payer can open the page in their browser.
 
