@@ -85,3 +85,8 @@
 @media (min-width: 900px) and (hover: hover) {
   .pay { justify-content: center; }
 }
+
+/* Inside the maker's live preview: no scrollbar chrome. */
+.in-frame { scrollbar-width: none; }
+.in-frame::-webkit-scrollbar { display: none; }
+.in-frame .pay { padding-top: 2.75rem; }

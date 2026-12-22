@@ -11,6 +11,8 @@ import {
 } from './lib/upi.js';
 import { qrSvg } from './qr.js';
 
+if (window.self !== window.top) document.documentElement.classList.add('in-frame');
+
 const sheet = document.getElementById('sheet');
 const toastEl = document.getElementById('toast');
 
