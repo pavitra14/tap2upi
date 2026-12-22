@@ -90,8 +90,12 @@ function renderPay(req) {
     qrBox.innerHTML = qrSvg(link, { label: `UPI QR code to pay ${current.pn}` });
   };
 
+  const amountBox = node.querySelector('.amount');
+  const setLong = (text) => { amountBox.toggleAttribute('data-long', text.length > 5); };
+
   if (req.am) {
     $('amount').textContent = formatAmount(req.am);
+    setLong(formatAmount(req.am));
     $('amount-fixed').hidden = false;
   } else {
     const field = $('amount-input');
@@ -101,6 +105,7 @@ function renderPay(req) {
     field.addEventListener('input', () => {
       field.value = field.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').replace(/(\.\d{2})\d+/, '$1');
       fit();
+      setLong(field.value);
       const am = normalizeAmount(field.value);
       current = { ...req };
       if (am) current.am = am;
