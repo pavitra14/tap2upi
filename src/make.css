@@ -110,6 +110,8 @@
 
 .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 1.25rem; max-width: var(--measure); }
 .steps li { counter-increment: step; display: grid; grid-template-columns: 2.5rem 1fr; align-items: baseline; }
+.steps p { margin: 0; color: var(--ink-soft); }
+.steps strong { color: var(--ink); font-weight: 650; }
 .steps li::before {
   content: counter(step); font-size: var(--step-2); font-weight: 720; font-stretch: 125%;
   color: var(--marigold); line-height: 1;
