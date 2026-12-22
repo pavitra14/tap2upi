@@ -78,6 +78,13 @@
             </div>
           </div>
 
+          <div class="field" id="ao-field">
+            <label for="ao">Suggested amounts <span class="optional">optional</span></label>
+            <input id="ao" name="ao" inputmode="decimal" placeholder="50, 100, 200" aria-describedby="ao-help ao-error">
+            <p class="field__help" id="ao-help">For a tip jar: up to 4 amounts people can tap. Used when Amount is empty.</p>
+            <p class="field__error" id="ao-error" hidden></p>
+          </div>
+
           <div class="result" id="result" data-state="empty">
             <label for="link" class="result__label">Your pay link</label>
             <input id="link" class="result__link" readonly value="Fill in your UPI ID and name" tabindex="-1">
@@ -86,6 +93,12 @@
               <a class="button button--quiet" id="open-link" href="/pay" target="_blank" rel="noopener" aria-disabled="true">Open pay page</a>
               <button type="button" class="button button--quiet" id="download-qr" aria-disabled="true">Download QR</button>
             </div>
+            <details class="embed" id="embed">
+              <summary>Button for your website</summary>
+              <p>Paste this where you want the button. It works on any site, with no script.</p>
+              <pre class="embed__code"><code id="embed-code"></code></pre>
+              <button type="button" class="button button--quiet" id="copy-embed">Copy code</button>
+            </details>
           </div>
         </form>
       </div>
@@ -144,24 +157,29 @@
       <p class="band__lede">The link builder is a small, dependency-free JavaScript module. Use it in your own site or app, or host the whole page yourself.</p>
       <pre class="code"><code>npm install github:pavitra14/tap2upi
 
-import { upiLink, appLink, payPageLink } from 'tap2upi';
+import { upiLink, appLink, shortLink } from 'tap2upi';
 
 const request = { pa: 'asha@okaxis', pn: 'Asha Rao', am: 250, tn: 'Chai' };
 
 upiLink(request);          // upi://pay?pa=asha@okaxis&amp;pn=Asha%20Rao&amp;am=250&amp;cu=INR&amp;tn=Chai
 appLink('phonepe', request); // phonepe://pay?pa=asha@okaxis&amp;…
-payPageLink(request);      // https://tap2upi.pavitra.dev/pay?pa=asha@okaxis&amp;…</code></pre>
+shortLink(request);        // https://tap2upi.pavitra.dev/asha@okaxis/250?n=Asha+Rao&amp;t=Chai</code></pre>
       <h3>Link format</h3>
+      <p class="band__lede">Everything lives in the link, so there's no database and nothing to sign up for. The UPI ID and amount go in the path:</p>
+      <pre class="code"><code>tap2upi.pavitra.dev/asha@okaxis                      any amount
+tap2upi.pavitra.dev/asha@okaxis/250?n=Asha+Rao       ₹250, with a name
+tap2upi.pavitra.dev/asha@okaxis?n=Asha&amp;o=50,100,200   tip jar</code></pre>
       <table class="params">
-        <thead><tr><th scope="col">Parameter</th><th scope="col">Meaning</th><th scope="col">Required</th></tr></thead>
+        <thead><tr><th scope="col">Part</th><th scope="col">Meaning</th><th scope="col">Required</th></tr></thead>
         <tbody>
-          <tr><td><code>pa</code></td><td>Your UPI ID, like asha@okaxis</td><td>Yes</td></tr>
-          <tr><td><code>pn</code></td><td>Name shown on the page and in the UPI app</td><td>Yes</td></tr>
-          <tr><td><code>am</code></td><td>Amount in rupees, up to two decimals</td><td>No</td></tr>
-          <tr><td><code>tn</code></td><td>Note, up to 50 characters</td><td>No</td></tr>
+          <tr><td>First path part</td><td>Your UPI ID, like asha@okaxis</td><td>Yes</td></tr>
+          <tr><td>Second path part</td><td>Amount in rupees, up to two decimals</td><td>No</td></tr>
+          <tr><td><code>n</code></td><td>Name shown on the page and in the UPI app. Defaults to the UPI ID</td><td>No</td></tr>
+          <tr><td><code>t</code></td><td>Note, up to 50 characters</td><td>No</td></tr>
+          <tr><td><code>o</code></td><td>Up to 4 suggested amounts, when no amount is set</td><td>No</td></tr>
         </tbody>
       </table>
-      <p class="band__more">Docs for self-hosting, platform behaviour and the full API are on <a href="https://github.com/pavitra14/tap2upi#readme">GitHub</a>.</p>
+      <p class="band__more">The longer form, <code>/pay?pa=…&amp;pn=…&amp;am=…&amp;tn=…</code>, still works. Docs for self-hosting, platform behaviour and the full API are on <a href="https://github.com/pavitra14/tap2upi#readme">GitHub</a>.</p>
     </section>
 
     <section class="band" aria-labelledby="faq-title">
@@ -176,8 +194,12 @@ payPageLink(request);      // https://tap2upi.pavitra.dev/pay?pa=asha@okaxis&amp
           <p>No. Your details are part of the link itself. The page reads them in the payer's browser and hands them to their UPI app. There's no database and no analytics.</p>
         </details>
         <details>
+          <summary>Can I make a tip jar?</summary>
+          <p>Yes. Leave Amount empty and add up to four suggested amounts. People tap one, or type their own.</p>
+        </details>
+        <details>
           <summary>Can I use it for my shop or website?</summary>
-          <p>Yes. Link to the pay page from any button, or use the JavaScript module to build UPI links in your own checkout.</p>
+          <p>Yes. Copy the ready-made button under your pay link, or use the JavaScript module to build UPI links in your own checkout.</p>
         </details>
         <details>
           <summary>Why does my UPI app say the bank limit was exceeded?</summary>

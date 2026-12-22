@@ -6,6 +6,7 @@ import {
   initials,
   normalizeAmount,
   parsePayParams,
+  parseShortLink,
   upiLink,
   validatePayment,
 } from './lib/upi.js';
@@ -17,7 +18,8 @@ const sheet = document.getElementById('sheet');
 const toastEl = document.getElementById('toast');
 
 const url = new URL(location.href);
-const input = { ...parsePayParams(location.hash), ...parsePayParams(location.search) };
+const input = parseShortLink(location.pathname, location.search)
+  ?? { ...parsePayParams(location.hash), ...parsePayParams(location.search) };
 const { ok, value, errors } = validatePayment(input);
 
 // ?platform=ios|android|desktop lets you preview other layouts from a laptop.
@@ -44,6 +46,7 @@ function renderPay(req) {
   $('initials').textContent = initials(req.pn);
   $('name').textContent = req.pn;
   $('vpa').textContent = req.pa;
+  if (req.pn === req.pa) $('vpa').hidden = true;
   document.title = `Pay ${req.pn} · Tap2Upi`;
 
   if (req.tn) {
@@ -112,6 +115,29 @@ function renderPay(req) {
       update();
     });
     fit();
+
+    if (req.ao?.length) {
+      const box = $('amount-options');
+      box.hidden = false;
+      $('amount-help').hidden = true;
+      const chips = req.ao.map((am) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip';
+        chip.setAttribute('aria-pressed', 'false');
+        chip.textContent = `₹${formatAmount(am)}`;
+        chip.addEventListener('click', () => {
+          field.value = am;
+          field.dispatchEvent(new Event('input'));
+        });
+        box.append(chip);
+        return [am, chip];
+      });
+      field.addEventListener('input', () => {
+        const am = normalizeAmount(field.value);
+        chips.forEach(([v, chip]) => chip.setAttribute('aria-pressed', String(v === am)));
+      });
+    }
   }
 
   node.querySelector('[data-action="copy-vpa"]').addEventListener('click', async (e) => {

@@ -28,6 +28,9 @@ export const MAX_NOTE_LENGTH = 50;
 /** Longest payee name we pass on. Apps show roughly this much. */
 export const MAX_NAME_LENGTH = 60;
 
+/** Most suggested amounts a pay page shows. */
+export const MAX_AMOUNT_OPTIONS = 4;
+
 const UPI_ID_RE = /^[a-z0-9][a-z0-9._-]{1,255}@[a-z][a-z0-9.-]{1,63}$/i;
 const AMOUNT_RE = /^\d{1,7}(\.\d{1,2})?$/;
 
@@ -57,6 +60,27 @@ export function normalizeAmount(value) {
   const n = Number(raw);
   if (!(n > 0)) return null;
   return Number.isInteger(n) ? String(n) : n.toFixed(2);
+}
+
+/**
+ * Turn "50, 100, ₹200" into suggested amounts: ["50", "100", "200"].
+ * Accepts a string or an array. Drops duplicates, keeps the given order.
+ *
+ * @param {unknown} value
+ * @returns {string[]|null} [] when empty, or null when any amount is invalid or there are too many.
+ */
+export function normalizeAmountOptions(value) {
+  if (value === undefined || value === null || value === '') return [];
+  const parts = (Array.isArray(value) ? value : String(value).split(/[,;|]|\s{2,}/))
+    .map((v) => String(v).trim())
+    .filter(Boolean);
+  const out = [];
+  for (const p of parts) {
+    const n = normalizeAmount(p);
+    if (!n) return null;
+    if (!out.includes(n)) out.push(n);
+  }
+  return out.length > MAX_AMOUNT_OPTIONS ? null : out;
 }
 
 /**
@@ -91,6 +115,7 @@ function encode(value) {
  * @property {string} pn  Payee name shown in the app. Required.
  * @property {string|number} [am]  Amount in rupees. Leave out to let the payer type it.
  * @property {string} [tn]  Note shown to both people, up to 50 characters.
+ * @property {string[]} [ao]  Suggested amounts the payer can tap, when no amount is set. Not sent to UPI apps.
  * @property {string} [cu]  Currency. UPI only supports "INR".
  * @property {string} [mc]  Merchant category code, for merchant UPI IDs only.
  * @property {string} [tr]  Transaction reference, for merchant UPI IDs only.
@@ -108,16 +133,19 @@ export function validatePayment(input = {}) {
   const pn = String(input.pn ?? '').trim().replace(/\s+/g, ' ').slice(0, MAX_NAME_LENGTH);
   const tn = String(input.tn ?? '').trim().replace(/\s+/g, ' ').slice(0, MAX_NOTE_LENGTH);
   const am = normalizeAmount(input.am);
+  const ao = normalizeAmountOptions(input.ao);
 
   if (!pa) errors.pa = 'Enter your UPI ID, like name@okaxis.';
   else if (!isValidUpiId(pa)) errors.pa = 'A UPI ID looks like name@bank, for example asha@okaxis.';
   if (!pn) errors.pn = 'Enter the name people should see when they pay.';
   if (am === null) errors.am = 'Use a number with up to two decimals, like 250 or 99.50.';
+  if (ao === null) errors.ao = `Use up to ${MAX_AMOUNT_OPTIONS} amounts separated by commas, like 50, 100, 200.`;
 
   /** @type {PaymentRequest} */
   const value = { pa, pn, cu: 'INR' };
   if (am) value.am = am;
   if (tn) value.tn = tn;
+  if (!am && ao && ao.length) value.ao = ao;
   if (input.mc) value.mc = String(input.mc).trim();
   if (input.tr) value.tr = String(input.tr).trim();
 
@@ -170,12 +198,73 @@ export function appLink(appId, request) {
  * @returns {string}
  */
 export function payPageLink(request, base = 'https://tap2upi.pavitra.dev/pay') {
-  const keep = ['pa', 'pn', 'am', 'tn'];
-  const q = keep
-    .filter((k) => request[k] !== undefined && request[k] !== '')
-    .map((k) => `${k}=${encode(String(request[k]))}`)
+  return `${base}?${payQuery(request)}`;
+}
+
+/**
+ * The query string a pay page link carries: pa, pn, am, tn and ao.
+ *
+ * @param {PaymentRequest} request
+ * @returns {string}
+ */
+export function payQuery(request) {
+  const keep = ['pa', 'pn', 'am', 'tn', 'ao'];
+  return keep
+    .filter((k) => request[k] !== undefined && request[k] !== '' && !(Array.isArray(request[k]) && !request[k].length))
+    .map((k) => `${k}=${Array.isArray(request[k]) ? request[k].map(encode).join(',') : encode(String(request[k]))}`)
     .join('&');
-  return `${base}?${q}`;
+}
+
+/**
+ * A short, readable link that needs no database: the UPI ID and amount go in
+ * the path, the name, note and suggested amounts in short query keys.
+ *
+ *   https://tap2upi.pavitra.dev/asha@okaxis
+ *   https://tap2upi.pavitra.dev/asha@okaxis/250?n=Asha+Rao&t=Chai
+ *   https://tap2upi.pavitra.dev/asha@okaxis?n=Asha+Rao&o=50,100,200
+ *
+ * The name is left out when it's the same as the UPI ID.
+ *
+ * @param {PaymentRequest} request
+ * @param {string} [base] Site root. Defaults to the public instance.
+ * @returns {string}
+ */
+export function shortLink(request, base = 'https://tap2upi.pavitra.dev') {
+  let link = `${base.replace(/\/$/, '')}/${request.pa}`;
+  if (request.am) link += `/${request.am}`;
+  const params = new URLSearchParams();
+  if (request.pn && request.pn !== request.pa) params.set('n', request.pn);
+  if (request.tn) params.set('t', request.tn);
+  if (!request.am && Array.isArray(request.ao) && request.ao.length) params.set('o', request.ao.join(','));
+  const qs = params.toString().replace(/%2C/g, ',');
+  return qs ? `${link}?${qs}` : link;
+}
+
+const SHORT_PATH_RE = /^\/([a-z0-9][a-z0-9._-]{1,255}@[a-z][a-z0-9.-]{1,63})(?:\/(\d{1,7}(?:\.\d{1,2})?))?\/?$/i;
+
+/**
+ * Read a payment request from a short link's path and query.
+ * Returns null when the path isn't a short link.
+ *
+ * @param {string} pathname  location.pathname, like "/asha@okaxis/250"
+ * @param {string} [search]  location.search, like "?n=Asha+Rao"
+ * @returns {Partial<PaymentRequest>|null}
+ */
+export function parseShortLink(pathname, search = '') {
+  let path;
+  try {
+    path = decodeURIComponent(String(pathname || ''));
+  } catch {
+    return null;
+  }
+  const m = path.match(SHORT_PATH_RE);
+  if (!m) return null;
+  const params = new URLSearchParams(String(search || '').replace(/^\?/, ''));
+  const out = { pa: m[1].toLowerCase(), pn: params.get('n') || m[1].toLowerCase() };
+  if (m[2]) out.am = m[2];
+  if (params.get('t')) out.tn = params.get('t');
+  if (params.get('o')) out.ao = params.get('o');
+  return out;
 }
 
 /**
@@ -187,7 +276,7 @@ export function payPageLink(request, base = 'https://tap2upi.pavitra.dev/pay') {
 export function parsePayParams(search) {
   const params = new URLSearchParams(String(search || '').replace(/^[?#]/, ''));
   const out = {};
-  for (const k of ['pa', 'pn', 'am', 'tn']) {
+  for (const k of ['pa', 'pn', 'am', 'tn', 'ao']) {
     const v = params.get(k);
     if (v !== null) out[k] = v;
   }

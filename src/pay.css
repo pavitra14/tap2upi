@@ -45,6 +45,9 @@
 .amount__input::placeholder { color: var(--rule); }
 .amount__input:focus-visible { outline: none; }
 .amount__open:focus-within { box-shadow: 0 3px 0 -1px var(--marigold); }
+.amount__options { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.amount__options .chip { min-height: 44px; padding: 0 1.1rem; font-size: var(--step-0); font-variant-numeric: tabular-nums; }
+.amount__options .chip[aria-pressed='true'] { background: var(--ink); color: var(--paper); box-shadow: none; }
 .amount__help, .amount__note { margin: 0; max-width: 22rem; color: var(--ink-soft); text-wrap: pretty; }
 .amount__note { color: var(--ink); font-size: var(--step-1); font-stretch: 98%; overflow-wrap: anywhere; }
 

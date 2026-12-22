@@ -31,20 +31,31 @@ Linktree and most link-in-bio tools only accept `https://` links, so you can't p
 2. Enter your UPI ID and the name people should see. Add an amount and a note if you like.
 3. Copy the link and add it to Linktree as a new button.
 
-Your link looks like this:
+Your link is short and readable, and holds everything itself. There's no database and no sign-up:
 
 ```
-https://tap2upi.pavitra.dev/pay?pa=asha@okaxis&pn=Asha%20Rao&am=250&tn=Chai
+https://tap2upi.pavitra.dev/asha@okaxis                        any amount
+https://tap2upi.pavitra.dev/asha@okaxis/250?n=Asha+Rao&t=Chai  ₹250, with a name and note
+https://tap2upi.pavitra.dev/asha@okaxis?n=Asha&o=50,100,200    tip jar with suggested amounts
 ```
 
-| Parameter | Meaning | Required |
+| Part | Meaning | Required |
 | --- | --- | --- |
-| `pa` | Your UPI ID, like `asha@okaxis` | Yes |
-| `pn` | Name shown on the page and in the UPI app | Yes |
-| `am` | Amount in rupees, up to two decimals. Leave out to let people type it | No |
-| `tn` | Note shown to both people, up to 50 characters | No |
+| First path part | Your UPI ID, like `asha@okaxis` | Yes |
+| Second path part | Amount in rupees, up to two decimals. Leave out to let people type it | No |
+| `n` | Name shown on the page and in the UPI app. Defaults to the UPI ID | No |
+| `t` | Note shown to both people, up to 50 characters | No |
+| `o` | Up to 4 suggested amounts people can tap, when no amount is set | No |
 
-Full details: [docs/link-format.md](docs/link-format.md).
+The longer `/pay?pa=…&pn=…&am=…&tn=…&ao=…` form works too. Full details: [docs/link-format.md](docs/link-format.md).
+
+## Features
+
+- **Short, readable links** with nothing stored on a server.
+- **Tip jars:** leave the amount open and suggest up to four amounts.
+- **A button for your website:** copy ready-made HTML from the maker page. No script needed.
+- **QR code download** that any UPI app can scan.
+- **Light and dark mode**, keyboard and screen reader friendly, and no tracking.
 
 ## What the payer sees
 
@@ -73,13 +84,13 @@ npm install github:pavitra14/tap2upi
 ```
 
 ```js
-import { upiLink, appLink, payPageLink, validatePayment } from 'tap2upi';
+import { upiLink, appLink, shortLink, validatePayment } from 'tap2upi';
 
 const { ok, value, errors } = validatePayment({ pa: 'asha@okaxis', pn: 'Asha Rao', am: '₹250' });
 
 upiLink(value);              // upi://pay?pa=asha@okaxis&pn=Asha%20Rao&am=250&cu=INR
 appLink('phonepe', value);   // phonepe://pay?pa=asha@okaxis&pn=Asha%20Rao&am=250&cu=INR
-payPageLink(value);          // https://tap2upi.pavitra.dev/pay?pa=asha@okaxis&pn=Asha%20Rao&am=250
+shortLink(value);            // https://tap2upi.pavitra.dev/asha@okaxis/250?n=Asha+Rao
 ```
 
 Every function is documented in [docs/library.md](docs/library.md).
@@ -89,8 +100,10 @@ Every function is documented in [docs/library.md](docs/library.md).
 No JavaScript needed:
 
 ```html
-<a href="https://tap2upi.pavitra.dev/pay?pa=asha@okaxis&pn=Asha%20Rao&am=250">Pay ₹250 with UPI</a>
+<a href="https://tap2upi.pavitra.dev/asha@okaxis/250?n=Asha+Rao">Pay ₹250 with UPI</a>
 ```
+
+The maker page gives you a styled version to copy.
 
 ## Self-host
 

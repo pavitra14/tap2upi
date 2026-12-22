@@ -82,3 +82,42 @@ test('detectPlatform and initials', () => {
   assert.equal(initials('asha'), 'A');
   assert.equal(initials(''), '₹');
 });
+
+import { normalizeAmountOptions, parseShortLink, shortLink } from '../src/lib/upi.js';
+
+test('normalizeAmountOptions accepts up to four amounts', () => {
+  assert.deepEqual(normalizeAmountOptions('50, 100, ₹200'), ['50', '100', '200']);
+  assert.deepEqual(normalizeAmountOptions('100,100'), ['100']);
+  assert.deepEqual(normalizeAmountOptions(''), []);
+  assert.equal(normalizeAmountOptions('1,2,3,4,5'), null);
+  assert.equal(normalizeAmountOptions('50, abc'), null);
+});
+
+test('validatePayment keeps suggested amounts only when no amount is set', () => {
+  assert.deepEqual(validatePayment({ pa: 'a@ybl', pn: 'A', ao: '50,100' }).value.ao, ['50', '100']);
+  assert.equal(validatePayment({ pa: 'a@ybl', pn: 'A', am: '10', ao: '50,100' }).value.ao, undefined);
+  assert.ok(validatePayment({ pa: 'a@ybl', pn: 'A', ao: 'x' }).errors.ao);
+});
+
+test('shortLink builds a readable link and parseShortLink reads it back', () => {
+  const base = 'https://example.com';
+  assert.equal(shortLink({ pa: 'asha@okaxis', pn: 'asha@okaxis' }, base), 'https://example.com/asha@okaxis');
+  const full = { pa: 'asha@okaxis', pn: 'Asha Rao', am: '250', tn: 'Chai & cake' };
+  const link = shortLink(full, base);
+  assert.equal(link, 'https://example.com/asha@okaxis/250?n=Asha+Rao&t=Chai+%26+cake');
+  const u = new URL(link);
+  assert.deepEqual(parseShortLink(u.pathname, u.search), full);
+  const tip = shortLink({ pa: 'asha@okaxis', pn: 'Asha', ao: ['50', '100'] }, base);
+  assert.equal(tip, 'https://example.com/asha@okaxis?n=Asha&o=50,100');
+  const t = new URL(tip);
+  assert.deepEqual(parseShortLink(t.pathname, t.search), { pa: 'asha@okaxis', pn: 'Asha', ao: '50,100' });
+});
+
+test('parseShortLink ignores paths that are not short links', () => {
+  assert.equal(parseShortLink('/pay'), null);
+  assert.equal(parseShortLink('/asha'), null);
+  assert.equal(parseShortLink('/asha@okaxis/abc'), null);
+  assert.equal(parseShortLink('/asha@okaxis/250/extra'), null);
+  assert.equal(parseShortLink('/%E0%A4%A'), null);
+  assert.deepEqual(parseShortLink('/Asha@OKAXIS/'), { pa: 'asha@okaxis', pn: 'asha@okaxis' });
+});

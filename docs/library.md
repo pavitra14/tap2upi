@@ -20,6 +20,7 @@ type PaymentRequest = {
   pn: string;           // payee name, required
   am?: string | number; // amount in rupees
   tn?: string;          // note, up to 50 characters
+  ao?: string[];        // suggested amounts for the pay page, up to 4
   cu?: 'INR';           // always INR
   mc?: string;          // merchant category code (merchant IDs only)
   tr?: string;          // transaction reference (merchant IDs only)
@@ -48,9 +49,21 @@ The standard `upi://pay?…` link. On Android it opens the chooser of UPI apps.
 
 A link that opens one app. Needed on iOS. `appId` is one of `gpay`, `phonepe`, `paytm`, `bhim`, `cred`. Throws for any other id.
 
+### `shortLink(request, base?)`
+
+The short, readable https link to share: `https://tap2upi.pavitra.dev/asha@okaxis/250?n=Asha+Rao`. `base` defaults to `https://tap2upi.pavitra.dev`. Needs a host that sends these paths to the pay page.
+
+### `parseShortLink(pathname, search?)`
+
+Reads a short link back into a request, or returns `null` when the path isn't one.
+
+### `normalizeAmountOptions(value)`
+
+Turns `"50, 100, ₹200"` into `["50", "100", "200"]`. Returns `[]` when empty, or `null` for an invalid amount or more than four.
+
 ### `payPageLink(request, base?)`
 
-The https link to share. `base` defaults to `https://tap2upi.pavitra.dev/pay`. Pass your own if you self-host.
+The long https link, which works on any static host. `base` defaults to `https://tap2upi.pavitra.dev/pay`. Pass your own if you self-host.
 
 ### `parsePayParams(searchOrHash)`
 

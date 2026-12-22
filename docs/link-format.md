@@ -1,6 +1,31 @@
 # Link format
 
-A Tap2Upi link is an https URL to the pay page, with the payment details in the query string.
+A Tap2Upi link holds every payment detail itself. Nothing is stored on a server, so there's no database, no account and no way for a link to stop working because a record was lost.
+
+## Short links
+
+The UPI ID and amount go in the path. Everything else goes in short query keys.
+
+```
+https://tap2upi.pavitra.dev/asha@okaxis
+https://tap2upi.pavitra.dev/asha@okaxis/250
+https://tap2upi.pavitra.dev/asha@okaxis/250?n=Asha+Rao&t=Chai
+https://tap2upi.pavitra.dev/asha@okaxis?n=Asha+Rao&o=50,100,200
+```
+
+| Part | Meaning | Rules |
+| --- | --- | --- |
+| First path part | Payee UPI ID | Required. Shape `name@handle`. |
+| Second path part | Amount in rupees | Optional. Digits with up to two decimals. |
+| `n` | Payee name | Optional. Defaults to the UPI ID. Up to 60 characters. |
+| `t` | Note | Optional. Up to 50 characters. |
+| `o` | Suggested amounts | Optional. Up to 4, comma-separated. Only used when there's no amount. |
+
+The server only has to send these paths to `pay/index.html`. The bundled `nginx.conf` does that; see [self-hosting](self-hosting.md) for other hosts.
+
+## Long links
+
+This form needs no rewrite rule, so it works on any static host:
 
 ```
 https://tap2upi.pavitra.dev/pay?pa=asha@okaxis&pn=Asha%20Rao&am=250&tn=Chai
@@ -12,6 +37,7 @@ https://tap2upi.pavitra.dev/pay?pa=asha@okaxis&pn=Asha%20Rao&am=250&tn=Chai
 | `pn` | Payee name | Required. Up to 60 characters. Shown on the page and passed to the UPI app. |
 | `am` | Amount in rupees | Optional. Digits with up to two decimals: `250`, `99.50`. Leave out to let the payer type an amount. |
 | `tn` | Note | Optional. Up to 50 characters. Many apps show it in both people's history. |
+| `ao` | Suggested amounts | Optional. Up to 4, comma-separated. Only used when there's no amount. |
 
 The page also reads the same parameters from the hash (`/pay#pa=…`), so you can keep details out of server logs on hosts you don't control.
 
