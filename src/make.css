@@ -125,6 +125,7 @@
 .facts { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.1rem; max-width: 46rem; }
 .facts strong { display: block; color: var(--ink); font-weight: 650; }
 .facts li { color: var(--ink-soft); }
+.facts p { margin: 0; }
 
 .code {
   margin: 1.25rem 0 0; padding: 1.25rem; overflow-x: auto; border-radius: var(--radius-sheet);

@@ -19,13 +19,24 @@ Tap2Upi is a static page. There's no backend and no database.
 
 These are the cases we know of. None of them can be fixed from the link.
 
-### "Bank limit exceeded" or "payment declined for security reasons"
+### "Bank limit exceeded" or "payment failed due to risk policy"
 
-Since 2024, several UPI apps refuse payments that start from a link or intent to a **personal** UPI ID. Developers report this as an NPCI anti-fraud rule. The apps often call it a bank limit even when the amount is small, and no money is taken.
+Several UPI apps refuse payments that start from a link or intent to a **personal** UPI ID. Developers report this as an NPCI anti-fraud rule from 2024. The apps word the refusal in their own way, often as a bank limit even when the amount is small, and no money is taken. Each app enforces it differently, so the same link can work in one app and fail in another.
+
+What we saw on a real Android phone (December 2026), paying a personal UPI ID through a Tap2Upi link:
+
+| App | Result |
+| --- | --- |
+| Google Pay | Refused: "bank limit reached" |
+| Paytm | Refused: "payment failed due to risk policy" |
+| CRED | Paid |
+
+The link was identical in all three, so the difference is each app's own policy. Apps change these rules without notice; if you see something different, please [open an issue](https://github.com/pavitra14/tap2upi/issues) with the app, its version and what it said.
 
 What helps:
 - Use a **merchant or business UPI ID**. Many banks and business payment apps offer one.
-- The payer can copy your UPI ID from the page and pay it from inside their app.
+- The payer can try another UPI app.
+- The payer can copy your UPI ID from the page and pay it from inside their app. Typing or pasting a UPI ID inside the app isn't affected by this rule.
 - The payer can scan the QR code from another phone.
 
 We couldn't confirm the exact rule from an NPCI document, and apps change their behaviour often. If you see something different, please [open an issue](https://github.com/pavitra14/tap2upi/issues).

@@ -132,7 +132,7 @@
     <section class="band" aria-labelledby="limits-title">
       <h2 id="limits-title">Good to know before you share it</h2>
       <ul class="facts">
-        <li><p><strong>Business UPI IDs work best.</strong> Some UPI apps block or limit payments that start from a link to a personal UPI ID, and may show a “bank limit” error. A merchant ID from your bank or a business app avoids this. The pay page always shows your UPI ID and a QR code as a fallback.</p></li>
+        <li><p><strong>Business UPI IDs work best.</strong> Some UPI apps block payments that start from a link to a personal UPI ID, even small ones. In our test Google Pay said “bank limit reached”, Paytm cited its “risk policy”, and CRED paid. A merchant ID from your bank or a business app avoids this. The pay page always shows your UPI ID to copy and a QR code as a fallback.</p></li>
         <li><p><strong>Tap2Upi never touches the money.</strong> Payments go from the payer's UPI app to your bank. There's no account, no fee and no server storing your details: everything lives in the link.</p></li>
         <li><p><strong>Check that you got paid in your own UPI app.</strong> A link can't confirm a payment, so look for the credit before you deliver.</p></li>
         <li><p><strong>Instagram and other in-app browsers</strong> usually open UPI apps fine. If one doesn't, the payer can open the page in their browser.</p></li>
@@ -181,7 +181,7 @@ payPageLink(request);      // https://tap2upi.pavitra.dev/pay?pa=asha@okaxis&amp
         </details>
         <details>
           <summary>Why does my UPI app say the bank limit was exceeded?</summary>
-          <p>Some apps block link payments to personal UPI IDs as an anti-fraud rule, whatever the amount. Paying a business UPI ID, or paying from inside the app by UPI ID or QR, avoids it.</p>
+          <p>Some apps block link payments to personal UPI IDs as an anti-fraud rule, whatever the amount. Google Pay calls it a bank limit and Paytm a risk policy; CRED paid in our test. Paying a business UPI ID, trying another app, or paying from inside the app by UPI ID avoids it.</p>
         </details>
       </div>
     </section>

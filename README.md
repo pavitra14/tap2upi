@@ -58,7 +58,7 @@ Every version also shows the UPI ID with a copy button, and a QR code.
 
 ## Things to know
 
-- **Business UPI IDs work best.** Some UPI apps block or limit payments that start from a link to a *personal* UPI ID. They often show a "bank limit exceeded" message even for small amounts. This is an anti-fraud rule inside the payer's app, and no link format gets around it. A merchant or business UPI ID avoids it. The page always offers the UPI ID and a QR code as a fallback.
+- **Business UPI IDs work best.** Some UPI apps block payments that start from a link to a *personal* UPI ID, even for small amounts. In our test Google Pay said "bank limit reached", Paytm said "payment failed due to risk policy", and CRED paid. This is a rule inside the payer's app, and no link format gets around it. A merchant or business UPI ID avoids it. The page always offers the UPI ID to copy and a QR code as a fallback. [Details](docs/how-it-works.md#when-a-payment-fails).
 - **A link can't confirm a payment.** Check your own UPI app for the credit.
 - **In-app browsers** (Instagram, Linktree's own viewer) usually hand UPI links to the app. If one doesn't, the payer can open the page in their browser.
 

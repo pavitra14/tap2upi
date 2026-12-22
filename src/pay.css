@@ -53,6 +53,7 @@
 .actions[hidden] { display: none; }
 .section-label { margin: 0 0 0 1.1rem; color: var(--ink-soft); font-size: var(--step--1); font-weight: 500; }
 .hint { margin: 0 0 0 1.1rem; color: var(--ink-soft); font-size: var(--step--1); }
+.hint--center { margin: 0.15rem auto 0; max-width: 22rem; text-align: center; text-wrap: balance; }
 .app-amount { color: var(--ink-soft); font-weight: 400; font-variant-numeric: tabular-nums; }
 
 /* QR */
