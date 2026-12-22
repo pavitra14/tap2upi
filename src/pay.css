@@ -1,0 +1,87 @@
+/* The pay page: one column, built for a phone in an in-app browser. */
+
+.pay {
+  display: flex; flex-direction: column; align-items: center;
+  padding: max(2.5rem, env(safe-area-inset-top)) 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+}
+
+.sheet {
+  width: 100%; max-width: 26rem; flex: 1;
+  display: flex; flex-direction: column; gap: 1.75rem;
+}
+
+/* Payee */
+.payee { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.35rem; }
+.avatar {
+  display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 0.5rem;
+  border-radius: 50%; background: var(--ink); color: var(--paper);
+  font-size: 1.35rem; font-weight: 600; font-stretch: 112%; letter-spacing: 0.02em;
+}
+.payee__name {
+  margin: 0; font-size: var(--step-2); font-weight: 600; font-stretch: 106%;
+  line-height: 1.15; text-wrap: balance; overflow-wrap: anywhere;
+}
+.payee__id {
+  margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.65rem;
+  color: var(--ink-soft); font-size: var(--step--1); font-stretch: 96%; overflow-wrap: anywhere;
+}
+
+/* Amount: the one loud thing on the page. Wide, heavy, tabular. */
+.amount { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; }
+.amount__fixed, .amount__open {
+  margin: 0; display: flex; align-items: flex-start; justify-content: center;
+  font-size: clamp(4rem, 22vw, 6.5rem); font-weight: 720; font-stretch: 125%;
+  line-height: 0.95; letter-spacing: -0.02em; font-variant-numeric: tabular-nums lining-nums;
+}
+.amount__symbol {
+  font-size: 0.42em; font-weight: 450; font-stretch: 75%;
+  margin: 0.14em 0.08em 0 0; color: var(--ink-soft); letter-spacing: 0;
+}
+.amount__input {
+  width: 4ch; min-width: 1.2ch; max-width: 100%; padding: 0; border: 0; background: none;
+  color: var(--ink); font: inherit; letter-spacing: inherit; text-align: left; caret-color: var(--marigold);
+}
+.amount__input::placeholder { color: var(--rule); }
+.amount__input:focus-visible { outline: none; }
+.amount__open:focus-within { box-shadow: 0 3px 0 -1px var(--marigold); }
+.amount__help, .amount__note { margin: 0; max-width: 22rem; color: var(--ink-soft); text-wrap: pretty; }
+.amount__note { color: var(--ink); font-size: var(--step-1); font-stretch: 98%; overflow-wrap: anywhere; }
+
+/* Actions */
+.actions { display: flex; flex-direction: column; gap: 0.6rem; }
+.actions[hidden] { display: none; }
+.section-label { margin: 0 0 0 1.1rem; color: var(--ink-soft); font-size: var(--step--1); font-weight: 500; }
+.hint { margin: 0 0 0 1.1rem; color: var(--ink-soft); font-size: var(--step--1); }
+.app-amount { color: var(--ink-soft); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+/* QR */
+.qr { border-radius: var(--radius-sheet); background: var(--paper-raised); }
+.qr__summary {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: var(--tap); padding: 0 1.1rem; font-weight: 500;
+}
+.qr__summary svg { color: var(--ink-soft); transition: transform 160ms ease; }
+.qr[open] .qr__summary svg { transform: rotate(180deg); }
+.qr__figure { margin: 0; padding: 0 1.1rem 1.25rem; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+.qr__code { width: min(15rem, 100%); aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: #fff; }
+.qr__code svg { display: block; width: 100%; height: 100%; }
+.qr__figure figcaption { color: var(--ink-soft); font-size: var(--step--1); }
+
+/* Help */
+.help { padding: 0 1.1rem; color: var(--ink-soft); font-size: var(--step--1); }
+.help summary { min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+.help__body { max-width: 34em; padding-bottom: 0.5rem; }
+.help__body p, .help__body ul { margin: 0.5rem 0; }
+.help__body ul { padding-left: 1.1rem; }
+
+/* Empty and error */
+.empty { margin: auto 0; text-align: center; }
+.empty h1 { margin: 0 0 0.75rem; font-size: var(--step-2); font-weight: 600; font-stretch: 106%; text-wrap: balance; }
+.empty p { margin: 0.5rem auto; max-width: 26em; color: var(--ink-soft); }
+
+.pay-footer { margin-top: 2.5rem; font-size: var(--step--1); color: var(--ink-soft); }
+
+/* Desktop: lead with the QR, since there is no UPI app on this screen. */
+@media (min-width: 900px) and (hover: hover) {
+  .pay { justify-content: center; }
+}

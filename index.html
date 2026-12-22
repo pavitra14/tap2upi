@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tap2Upi: UPI payment link and pay button for Linktree and link in bio</title>
+  <meta name="description" content="Free UPI payment link generator. Make one https link that opens Google Pay, PhonePe, Paytm, BHIM or any UPI app with your UPI ID and amount filled in. Add a UPI pay button to Linktree, Instagram bio, WhatsApp or your website. Open source.">
+  <link rel="canonical" href="https://tap2upi.pavitra.dev/">
+  <meta name="theme-color" content="#eef0ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101613" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tap2Upi: a UPI pay button for your link in bio">
+  <meta property="og:description" content="One https link that opens any UPI app with your UPI ID and amount filled in. Free and open source.">
+  <meta property="og:url" content="https://tap2upi.pavitra.dev/">
+  <meta property="og:image" content="https://tap2upi.pavitra.dev/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/src/styles.css">
+  <link rel="stylesheet" href="/src/make.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Tap2Upi",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web",
+    "url": "https://tap2upi.pavitra.dev/",
+    "description": "UPI payment link generator and pay button for Linktree and link-in-bio pages. Opens Google Pay, PhonePe, Paytm, BHIM or any UPI app.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+    "license": "https://opensource.org/licenses/MIT",
+    "codeRepository": "https://github.com/pavitra14/tap2upi"
+  }
+  </script>
+</head>
+<body class="make">
+  <header class="topbar">
+    <a class="wordmark" href="/" aria-label="Tap2Upi home">Tap2Upi</a>
+    <nav aria-label="Site">
+      <a href="#linktree">Add to Linktree</a>
+      <a href="#developers">Developers</a>
+      <a href="https://github.com/pavitra14/tap2upi">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <h1 id="hero-title">A UPI pay button for your link in bio.</h1>
+        <p class="lede">Make one https link and put it on Linktree, your Instagram bio or WhatsApp. When someone taps it, their UPI app opens with your UPI ID and amount already filled in.</p>
+
+        <form class="form" id="form" novalidate autocomplete="off">
+          <div class="field">
+            <label for="pa">Your UPI ID</label>
+            <input id="pa" name="pa" inputmode="email" spellcheck="false" autocapitalize="off" placeholder="asha@okaxis" aria-describedby="pa-help pa-error" required>
+            <p class="field__help" id="pa-help">Find it in your UPI app's profile.</p>
+            <p class="field__error" id="pa-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="pn">Name people see</label>
+            <input id="pn" name="pn" autocapitalize="words" placeholder="Asha Rao" maxlength="60" aria-describedby="pn-error" required>
+            <p class="field__error" id="pn-error" hidden></p>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="am">Amount <span class="optional">optional</span></label>
+              <div class="money">
+                <span aria-hidden="true">₹</span>
+                <input id="am" name="am" inputmode="decimal" placeholder="Any" aria-describedby="am-help am-error">
+              </div>
+              <p class="field__help" id="am-help">Leave empty to let people type it.</p>
+              <p class="field__error" id="am-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="tn">Note <span class="optional">optional</span></label>
+              <input id="tn" name="tn" placeholder="Coffee for the stream" maxlength="50" aria-describedby="tn-count">
+              <p class="field__help" id="tn-count">Up to 50 characters.</p>
+            </div>
+          </div>
+
+          <div class="result" id="result" data-state="empty">
+            <label for="link" class="result__label">Your pay link</label>
+            <input id="link" class="result__link" readonly value="Fill in your UPI ID and name" tabindex="-1">
+            <div class="result__actions">
+              <button type="button" class="button button--primary" id="copy-link" aria-disabled="true">Copy link</button>
+              <a class="button button--quiet" id="open-link" href="/pay" target="_blank" rel="noopener" aria-disabled="true">Open pay page</a>
+              <button type="button" class="button button--quiet" id="download-qr" aria-disabled="true">Download QR</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <figure class="preview" aria-label="Live preview of your pay page">
+        <div class="segmented" role="radiogroup" aria-label="Preview as">
+          <button type="button" role="radio" aria-checked="true" data-platform="ios">iPhone</button>
+          <button type="button" role="radio" aria-checked="false" data-platform="android">Android</button>
+        </div>
+        <div class="device">
+          <iframe id="preview" title="Pay page preview" src="/pay?pa=asha@okaxis&amp;pn=Asha%20Rao&amp;am=250&amp;tn=Coffee%20for%20the%20stream&amp;platform=ios" loading="lazy"></iframe>
+        </div>
+        <figcaption>What people see after they tap your link. Shown with example details until you type yours.</figcaption>
+      </figure>
+    </section>
+
+    <section class="band" id="linktree" aria-labelledby="linktree-title">
+      <h2 id="linktree-title">Add it to Linktree</h2>
+      <ol class="steps">
+        <li><strong>Copy your pay link</strong> from the form above.</li>
+        <li><strong>In Linktree, add a link</strong> and paste it. Any link-in-bio tool works the same way: Bio.link, Beacons, Taplink, your own site.</li>
+        <li><strong>Give the button a clear title</strong>, like “Pay me on UPI” or “Buy me a chai (UPI)”.</li>
+      </ol>
+    </section>
+
+    <section class="band" aria-labelledby="how-title">
+      <h2 id="how-title">What happens when someone taps it</h2>
+      <dl class="how">
+        <div>
+          <dt>On Android</dt>
+          <dd>One button opens the phone's list of UPI apps. They pick one and confirm with their PIN.</dd>
+        </div>
+        <div>
+          <dt>On iPhone</dt>
+          <dd>iPhones can't show a list of UPI apps, so the page lists Google Pay, PhonePe, Paytm, BHIM and CRED. Each one opens that app directly.</dd>
+        </div>
+        <div>
+          <dt>On a computer</dt>
+          <dd>The page shows a QR code to scan with any UPI app.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="band" aria-labelledby="limits-title">
+      <h2 id="limits-title">Good to know before you share it</h2>
+      <ul class="facts">
+        <li><strong>Business UPI IDs work best.</strong> Some UPI apps block or limit payments that start from a link to a personal UPI ID, and may show a “bank limit” error. A merchant ID from your bank or a business app avoids this. The pay page always shows your UPI ID and a QR code as a fallback.</li>
+        <li><strong>Tap2Upi never touches the money.</strong> Payments go from the payer's UPI app to your bank. There's no account, no fee and no server storing your details: everything lives in the link.</li>
+        <li><strong>Check that you got paid in your own UPI app.</strong> A link can't confirm a payment, so look for the credit before you deliver.</li>
+        <li><strong>Instagram and other in-app browsers</strong> usually open UPI apps fine. If one doesn't, the payer can open the page in their browser.</li>
+      </ul>
+    </section>
+
+    <section class="band" id="developers" aria-labelledby="dev-title">
+      <h2 id="dev-title">For developers</h2>
+      <p class="band__lede">The link builder is a small, dependency-free JavaScript module. Use it in your own site or app, or host the whole page yourself.</p>
+      <pre class="code"><code>npm install github:pavitra14/tap2upi
+
+import { upiLink, appLink, payPageLink } from 'tap2upi';
+
+const request = { pa: 'asha@okaxis', pn: 'Asha Rao', am: 250, tn: 'Chai' };
+
+upiLink(request);          // upi://pay?pa=asha@okaxis&amp;pn=Asha%20Rao&amp;am=250&amp;cu=INR&amp;tn=Chai
+appLink('phonepe', request); // phonepe://pay?pa=asha@okaxis&amp;…
+payPageLink(request);      // https://tap2upi.pavitra.dev/pay?pa=asha@okaxis&amp;…</code></pre>
+      <h3>Link format</h3>
+      <table class="params">
+        <thead><tr><th scope="col">Parameter</th><th scope="col">Meaning</th><th scope="col">Required</th></tr></thead>
+        <tbody>
+          <tr><td><code>pa</code></td><td>Your UPI ID, like asha@okaxis</td><td>Yes</td></tr>
+          <tr><td><code>pn</code></td><td>Name shown on the page and in the UPI app</td><td>Yes</td></tr>
+          <tr><td><code>am</code></td><td>Amount in rupees, up to two decimals</td><td>No</td></tr>
+          <tr><td><code>tn</code></td><td>Note, up to 50 characters</td><td>No</td></tr>
+        </tbody>
+      </table>
+      <p class="band__more">Docs for self-hosting, platform behaviour and the full API are on <a href="https://github.com/pavitra14/tap2upi#readme">GitHub</a>.</p>
+    </section>
+
+    <section class="band" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Is it free?</summary>
+          <p>Yes. Tap2Upi is open source under the MIT licence. UPI itself charges nothing for person-to-person payments.</p>
+        </details>
+        <details>
+          <summary>Do you store my UPI ID?</summary>
+          <p>No. Your details are part of the link itself. The page reads them in the payer's browser and hands them to their UPI app. There's no database and no analytics.</p>
+        </details>
+        <details>
+          <summary>Can I use it for my shop or website?</summary>
+          <p>Yes. Link to the pay page from any button, or use the JavaScript module to build UPI links in your own checkout.</p>
+        </details>
+        <details>
+          <summary>Why does my UPI app say the bank limit was exceeded?</summary>
+          <p>Some apps block link payments to personal UPI IDs as an anti-fraud rule, whatever the amount. Paying a business UPI ID, or paying from inside the app by UPI ID or QR, avoids it.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Tap2Upi is free and open source. <a href="https://github.com/pavitra14/tap2upi">Read the code on GitHub</a>.</p>
+    <p>Made by <a href="https://pavitra.dev">Pavitra Behre</a>. Not affiliated with NPCI or any UPI app.</p>
+  </footer>
+
+  <div class="toast" role="status" id="toast"></div>
+  <script type="module" src="/src/make.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pay with UPI · Tap2Upi</title>
+  <meta name="description" content="Pay with Google Pay, PhonePe, Paytm, BHIM or any UPI app.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#eef0ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101613" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/anek-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/src/styles.css">
+  <link rel="stylesheet" href="/src/pay.css">
+</head>
+<body class="pay">
+  <main class="sheet" id="sheet" aria-live="polite">
+    <noscript>
+      <p class="empty">This pay page needs JavaScript to read the payment details from its link.</p>
+    </noscript>
+  </main>
+
+  <template id="tpl-pay">
+    <header class="payee">
+      <div class="avatar" aria-hidden="true" data-slot="initials"></div>
+      <h1 class="payee__name"><span class="visually-hidden">Pay </span><span data-slot="name"></span></h1>
+      <p class="payee__id">
+        <span data-slot="vpa"></span>
+        <button type="button" class="chip" data-action="copy-vpa">Copy UPI ID</button>
+      </p>
+    </header>
+
+    <section class="amount" aria-label="Amount">
+      <p class="amount__fixed" data-slot="amount-fixed" hidden>
+        <span class="amount__symbol" aria-hidden="true">₹</span><span data-slot="amount"></span>
+      </p>
+      <label class="amount__open" data-slot="amount-open" hidden>
+        <span class="visually-hidden">Amount in rupees</span>
+        <span class="amount__symbol" aria-hidden="true">₹</span>
+        <input class="amount__input" data-slot="amount-input" inputmode="decimal" autocomplete="off" placeholder="0" maxlength="10" aria-describedby="amount-help">
+      </label>
+      <p class="amount__help" id="amount-help" data-slot="amount-help" hidden>Enter an amount, or leave it empty and type it in your UPI app.</p>
+      <p class="amount__note" data-slot="note" hidden></p>
+    </section>
+
+    <section class="actions" data-platform-show="android desktop">
+      <a class="button button--primary" data-slot="pay-any" href="#">Pay with a UPI app</a>
+    </section>
+
+    <section class="actions" data-platform-show="ios" aria-labelledby="ios-heading">
+      <h2 class="section-label" id="ios-heading">Pay with</h2>
+      <ul class="group" data-slot="apps"></ul>
+      <p class="hint">Only apps installed on this iPhone will open.</p>
+    </section>
+
+    <details class="qr" data-slot="qr-details">
+      <summary class="qr__summary">
+        <span data-slot="qr-summary">Show QR code</span>
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </summary>
+      <figure class="qr__figure">
+        <div class="qr__code" data-slot="qr"></div>
+        <figcaption>Scan with any UPI app.</figcaption>
+      </figure>
+    </details>
+
+    <details class="help">
+      <summary>If the payment doesn't go through</summary>
+      <div class="help__body">
+        <p>Some UPI apps block payments that start from a link to a personal UPI ID, or ask you to confirm the amount again. If yours does:</p>
+        <ul>
+          <li>Copy the UPI ID above and pay it from inside your UPI app.</li>
+          <li>Or scan the QR code from another phone.</li>
+        </ul>
+        <p>Money goes straight from your UPI app to the payee's bank. This page never sees or holds it.</p>
+      </div>
+    </details>
+  </template>
+
+  <template id="tpl-invalid">
+    <div class="empty">
+      <h1>This pay link is incomplete</h1>
+      <p data-slot="reason"></p>
+      <p>Ask the person who shared it for a new link, or <a href="/">make your own pay link</a>.</p>
+    </div>
+  </template>
+
+  <footer class="pay-footer">
+    <a href="/">Make your own pay link with Tap2Upi</a>
+  </footer>
+
+  <div class="toast" role="status" id="toast"></div>
+  <script type="module" src="/src/pay.js"></script>
+</body>
+</html>

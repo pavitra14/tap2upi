@@ -1,0 +1,48 @@
+# Link format
+
+A Tap2Upi link is an https URL to the pay page, with the payment details in the query string.
+
+```
+https://tap2upi.pavitra.dev/pay?pa=asha@okaxis&pn=Asha%20Rao&am=250&tn=Chai
+```
+
+| Parameter | Meaning | Rules |
+| --- | --- | --- |
+| `pa` | Payee UPI ID (also called VPA) | Required. Shape `name@handle`, for example `asha@okaxis`, `9876543210@ybl`. |
+| `pn` | Payee name | Required. Up to 60 characters. Shown on the page and passed to the UPI app. |
+| `am` | Amount in rupees | Optional. Digits with up to two decimals: `250`, `99.50`. Leave out to let the payer type an amount. |
+| `tn` | Note | Optional. Up to 50 characters. Many apps show it in both people's history. |
+
+The page also reads the same parameters from the hash (`/pay#pa=…`), so you can keep details out of server logs on hosts you don't control.
+
+## What the page sends to UPI apps
+
+The page turns those parameters into a standard UPI link, following the NPCI linking format:
+
+```
+upi://pay?pa=asha@okaxis&pn=Asha%20Rao&am=250&cu=INR&tn=Chai
+```
+
+- `cu=INR` is always added. UPI only supports rupees.
+- Spaces are encoded as `%20`, not `+`, because some apps show a literal plus sign.
+- `@` is left readable. It's valid in a query string and easier to check by eye.
+
+## iOS app links
+
+iOS has no shared handler for `upi://`, so on iPhone the page opens each app with its own scheme and the same query:
+
+| App | Link prefix |
+| --- | --- |
+| Google Pay | `tez://upi/pay` |
+| PhonePe | `phonepe://pay` |
+| Paytm | `paytmmp://upi/pay` |
+| BHIM | `bhim://upi/pay` |
+| CRED | `credpay://upi/pay` |
+
+These prefixes match what payment gateways such as Juspay and Cashfree use for UPI intent on iOS. Google's own iOS docs also mention `gpay://upi/pay`. If an app changes its scheme, edit `UPI_APPS` in `src/lib/upi.js`.
+
+## Preview parameters
+
+| Parameter | Effect |
+| --- | --- |
+| `platform=ios`, `android` or `desktop` | Show that layout on any device. Used by the live preview on the home page. |
