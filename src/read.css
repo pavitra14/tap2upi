@@ -1,0 +1,22 @@
+/* Reading a QR code from a picture. */
+
+.reader { margin: 0.5rem 0 2.5rem; display: grid; gap: 1.5rem; }
+.drop {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem;
+  min-height: 11rem; padding: 1.5rem; text-align: center; cursor: pointer;
+  border-radius: var(--radius-sheet); border: 2px dashed color-mix(in oklab, var(--ink-soft), var(--paper) 45%);
+  background: var(--paper-raised);
+}
+.drop strong { font-size: var(--step-1); font-weight: 650; font-stretch: 106%; text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+.drop span { color: var(--ink-soft); }
+.drop:hover, .drop[data-over] { border-color: var(--ring); }
+.drop:focus-within { outline: 3px solid var(--ring); outline-offset: 3px; }
+.reading:empty { display: none; }
+.reading h2 { margin-top: 0; }
+.reading__list { margin: 0 0 1rem; }
+.reading__list div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0.25rem 1rem; padding: 0.65rem 0; border-top: 1px solid var(--rule); }
+.reading__list dt { color: var(--ink-soft); }
+.reading__list dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .reading__list div { grid-template-columns: minmax(0, 1fr); } }
+.reading__caution { font-size: var(--step--1); color: var(--ink-soft); }
+.reading__actions { display: grid; gap: 0.6rem; max-width: 24rem; }
