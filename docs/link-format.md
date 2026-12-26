@@ -17,7 +17,7 @@ https://tap2upi.pavitra.dev/asha@okaxis?n=Asha+Rao&o=50,100,200
 | --- | --- | --- |
 | First path part | Payee UPI ID | Required. Shape `name@handle`. |
 | Second path part | Amount in rupees | Optional. Digits with up to two decimals. |
-| `n` | Payee name | Optional. Defaults to the UPI ID. Up to 60 characters. |
+| `n` | Payee name | Optional. Up to 60 characters. Without it the page shows the UPI ID and the UPI app shows the bank's record. |
 | `t` | Note | Optional. Up to 50 characters. |
 | `o` | Suggested amounts | Optional. Up to 4, comma-separated. Only used when there's no amount. |
 
@@ -34,12 +34,18 @@ https://tap2upi.pavitra.dev/pay?pa=asha@okaxis&pn=Asha%20Rao&am=250&tn=Chai
 | Parameter | Meaning | Rules |
 | --- | --- | --- |
 | `pa` | Payee UPI ID (also called VPA) | Required. Shape `name@handle`, for example `asha@okaxis`, `9876543210@ybl`. |
-| `pn` | Payee name | Required. Up to 60 characters. Shown on the page and passed to the UPI app. |
+| `pn` | Payee name | Optional. Up to 60 characters. Shown on the page and passed to the UPI app. |
 | `am` | Amount in rupees | Optional. Digits with up to two decimals: `250`, `99.50`. Leave out to let the payer type an amount. |
 | `tn` | Note | Optional. Up to 50 characters. Many apps show it in both people's history. |
 | `ao` | Suggested amounts | Optional. Up to 4, comma-separated. Only used when there's no amount. |
 
-The page also reads the same parameters from the hash (`/pay#pa=…`), so you can keep details out of server logs on hosts you don't control.
+The page also reads the same parameters from the hash (`/pay#pa=…`), so you can keep details out of server logs on hosts you don't control. Links to a bank account always use this form:
+
+```
+https://tap2upi.pavitra.dev/pay#pa=123456789012@HDFC0001234.ifsc.npci&am=250
+```
+
+The home page reads them too: `/#pa=asha@okaxis&am=250` opens the maker filled in, and then clears them from the address.
 
 ## What the page sends to UPI apps
 
@@ -49,6 +55,7 @@ The page turns those parameters into a standard UPI link, following the NPCI lin
 upi://pay?pa=asha@okaxis&pn=Asha%20Rao&am=250&cu=INR&tn=Chai
 ```
 
+- `pn` is left out when there's no name.
 - `cu=INR` is always added. UPI only supports rupees.
 - Spaces are encoded as `%20`, not `+`, because some apps show a literal plus sign.
 - `@` is left readable. It's valid in a query string and easier to check by eye.

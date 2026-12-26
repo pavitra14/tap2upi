@@ -158,6 +158,10 @@
 .table-scroll th, .table-scroll td { padding: 0.65rem 0.9rem 0.65rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
 .table-scroll th { color: var(--ink-soft); font-weight: 600; }
 
+.handles code { overflow-wrap: normal; white-space: nowrap; }
+/* Four columns or more: give each one room and let the table scroll in its box. */
+.table-scroll tr > :first-child:nth-last-child(n + 4), .table-scroll tr > :first-child:nth-last-child(n + 4) ~ * { min-width: 9rem; }
+
 .guide-list { padding: 0 !important; list-style: none; }
 .guide-list li { margin: 0; padding: 1.1rem 0; border-top: 1px solid var(--rule); }
 .guide-list a { font-size: var(--step-1); font-weight: 650; font-stretch: 104%; }

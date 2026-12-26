@@ -17,7 +17,7 @@ Or copy `src/lib/upi.js` into your project. It's MIT licensed.
 ```ts
 type PaymentRequest = {
   pa: string;           // payee UPI ID, required
-  pn: string;           // payee name, required
+  pn?: string;          // payee name; without it the app shows the bank's record
   am?: string | number; // amount in rupees
   tn?: string;          // note, up to 50 characters
   ao?: string[];        // suggested amounts for the pay page, up to 4
@@ -38,7 +38,7 @@ validatePayment({ pa: ' Asha@OKAXIS ', pn: 'Asha Rao', am: '₹1,250' });
 // { ok: true, value: { pa: 'asha@okaxis', pn: 'Asha Rao', cu: 'INR', am: '1250' }, errors: {} }
 
 validatePayment({ pa: 'asha', pn: '' });
-// { ok: false, errors: { pa: 'A UPI ID looks like name@bank…', pn: 'Enter the name…' }, … }
+// { ok: false, errors: { pa: 'A UPI ID looks like name@bank…' }, … }
 ```
 
 ### `upiLink(request)`
@@ -55,7 +55,34 @@ The short, readable https link to share: `https://tap2upi.pavitra.dev/asha@okaxi
 
 ### `parseShortLink(pathname, search?)`
 
-Reads a short link back into a request, or returns `null` when the path isn't one.
+Reads a short link back into a request, or returns `null` when the path isn't one. Since 1.2, `pn` is missing when the link has no name; it used to repeat the UPI ID.
+
+### `parseUpiLink(text)`
+
+The reverse of `upiLink`. Reads the text of a UPI QR code, or returns `null` when it isn't a UPI payment link.
+
+```js
+parseUpiLink('upi://pay?pa=asha@okaxis&pn=Asha%20Rao&am=250');
+// { pa: 'asha@okaxis', pn: 'Asha Rao', am: '250' }
+```
+
+Everything in it was written by whoever made the code. Show it as text and never trust the name.
+
+### `privatePayLink(request, base?)`
+
+Like `payPageLink`, with the details after a `#` so no server sees them. Use it for bank accounts. `base` defaults to `https://tap2upi.pavitra.dev/pay`.
+
+### `bankAccountId(account, ifsc)`
+
+The address UPI uses for a bank account: `123456789012@HDFC0001234.ifsc.npci`. Use it as `pa`. Throws when either part is malformed. Some UPI apps may refuse this address.
+
+### `validateBankAccount({ account, ifsc })`
+
+Checks both parts and explains what's wrong, like `validatePayment`. An account number has 9 to 18 digits. An IFSC is four letters, a zero, then six letters or digits.
+
+### `parseBankAccountId(pa)`
+
+Splits such an address into `{ account, ifsc, masked }`, where `masked` shows only the last four digits. Returns `null` for a normal UPI ID.
 
 ### `normalizeAmountOptions(value)`
 
