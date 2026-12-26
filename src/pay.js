@@ -76,6 +76,8 @@ function renderPay(req) {
   const payAny = $('pay-any');
   const qrBox = $('qr');
   const qrDetails = $('qr-details');
+  const rawUpi = $('upi-link');
+  const copyUpiBtn = node.querySelector('[data-action="copy-upi"]');
   if (platform === 'desktop') {
     qrDetails.open = true;
     $('qr-summary').textContent = 'Scan to pay';
@@ -91,6 +93,8 @@ function renderPay(req) {
       a.href = a.dataset.app === 'any' ? link : appLink(a.dataset.app, current);
     });
     qrBox.innerHTML = qrSvg(link, { label: `UPI QR code to pay ${current.pn}` });
+    rawUpi.textContent = link;
+    copyUpiBtn.textContent = 'Copy UPI link';
   };
 
   const amountBox = node.querySelector('.amount');
@@ -143,6 +147,13 @@ function renderPay(req) {
   node.querySelector('[data-action="copy-vpa"]').addEventListener('click', async (e) => {
     const done = await copy(req.pa);
     toast(done ? 'UPI ID copied' : `Copy failed. The UPI ID is ${req.pa}`);
+    if (done) e.currentTarget.textContent = 'Copied';
+  });
+
+  copyUpiBtn.addEventListener('click', async (e) => {
+    const link = rawUpi.textContent;
+    const done = await copy(link);
+    toast(done ? 'UPI link copied' : `Copy failed. The link is ${link}`);
     if (done) e.currentTarget.textContent = 'Copied';
   });
 

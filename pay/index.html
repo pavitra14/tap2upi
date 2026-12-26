@@ -79,6 +79,15 @@
         <p>Money goes straight from your UPI app to the payee's bank. This page never sees or holds it.</p>
       </div>
     </details>
+
+    <details class="direct-upi">
+      <summary>Direct UPI link</summary>
+      <div class="direct-upi__body">
+        <p>This is the exact link sent to your UPI app. It only works where a UPI app is installed, and Linktree and most bio tools won't accept it.</p>
+        <pre class="direct-upi__code"><code data-slot="upi-link"></code></pre>
+        <button type="button" class="chip" data-action="copy-upi">Copy UPI link</button>
+      </div>
+    </details>
   </template>
 
   <template id="tpl-invalid">
