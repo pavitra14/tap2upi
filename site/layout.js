@@ -156,6 +156,7 @@ export const maker = ({ h1, lede, example, lead = 'link', notice = '', idHelp, f
               <button type="button" class="button button--quiet" id="share" aria-disabled="true" hidden>Share</button>
               <a class="button button--quiet" id="open-link" href="/pay" target="_blank" rel="noopener" aria-disabled="true">Open pay page</a>
             </div>
+            <div class="result__more">
             <details class="embed" data-needs="valid upi" hidden>
               <summary>Button for your website</summary>
               <p>Paste this where you want the button. It works on any site, with no script.</p>
@@ -168,6 +169,7 @@ export const maker = ({ h1, lede, example, lead = 'link', notice = '', idHelp, f
               <pre class="embed__code" tabindex="0"><code id="raw-link"></code></pre>
               <button type="button" class="button button--quiet" id="copy-raw">Copy UPI link</button>
             </details>
+            </div>
           </section>
         </form>
       </div>

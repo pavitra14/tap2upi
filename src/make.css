@@ -55,9 +55,8 @@
 .result__actions .button[hidden] + .button { grid-column: auto; }
 .result .button--quiet { color: var(--paper); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--paper), transparent 70%); }
 .result .button--quiet:hover { background: color-mix(in oklab, var(--paper), transparent 90%); }
-.result .embed { grid-column: 1 / -1; }
-.result .embed + .embed { margin-top: -1rem; }
-.result .embed:last-child { margin-bottom: -0.75rem; }
+.result__more { grid-column: 1 / -1; margin-bottom: -0.75rem; }
+.result[data-state='empty'] .result__more { display: none; }
 
 /* When the page is about the QR code, or it pays a bank account, the code gets the room. */
 .result[data-lead='qr'] { grid-template-columns: 13rem minmax(0, 1fr); }

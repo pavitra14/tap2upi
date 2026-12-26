@@ -3,7 +3,7 @@ title: QR code for your Paytm UPI ID
 h1: Make a QR code for your Paytm UPI ID
 lede: Turn your Paytm UPI ID into a code with an amount and note, including for the newer @ptsbi, @ptaxis, @pthdfc and @ptyes IDs.
 description: Make a QR code for a Paytm UPI ID (@ptsbi, @ptaxis, @pthdfc, @ptyes, @paytm) with a set amount. Free, and any UPI app can scan it.
-example: {"pa":"9876543210@ptsbi","pn":"Imran Tailors","am":"650","tn":"Blouse"}
+example: {"pa":"imran.tailors@ptsbi","pn":"Imran Tailors","am":"650","tn":"Blouse"}
 lead: qr
 checked: 2026-12-26
 idHelp: In Paytm: your profile icon, UPI & Payment Settings, UPI ID.

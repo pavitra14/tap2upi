@@ -56,14 +56,15 @@
 
     <section class="actions" data-show="android desktop">
       <a class="button button--primary" data-slot="pay-any" href="#">Pay with a UPI app</a>
-      <p class="hint hint--center" data-show="android">If your app blocks the payment, copy the <span data-slot="id-word">UPI ID</span> above and pay it from inside the app.</p>
+      <p class="hint hint--center" data-show="android+upi">If your app blocks the payment, copy the UPI ID above and pay it from inside the app.</p>
+      <p class="hint hint--center" data-show="android+bank">This pays a bank account. If your app refuses it, try another one.</p>
       <p class="hint hint--center" data-show="desktop">This button works on a phone, or where this computer has a UPI app.</p>
     </section>
 
     <section class="actions" data-show="ios" aria-labelledby="ios-heading">
       <h2 class="section-label" id="ios-heading">Pay with</h2>
       <ul class="group" data-slot="apps"></ul>
-      <p class="hint">Only apps installed on this iPhone will open. If one blocks the payment, try another, or copy the <span data-slot="id-word">UPI ID</span> above and pay from inside the app.</p>
+      <p class="hint">Only apps installed on this iPhone will open. If one blocks the payment, try another<span data-show="upi">, or copy the UPI ID above and pay from inside the app</span>.</p>
     </section>
 
     <section class="before" aria-labelledby="before-heading">
@@ -74,7 +75,7 @@
         <li data-show="desktop">Scan the QR code with the UPI app on your phone.</li>
         <li>Check the name your app shows. It comes from the bank.<span data-show="named"> The name on this page was typed by whoever made the link.</span></li>
         <li data-show="amount">Check the amount, then enter your PIN.</li>
-        <li data-show="open">Enter your PIN.</li>
+        <li data-show="open">Enter the amount if your app asks, then your PIN.</li>
       </ol>
       <p class="before__warning"><strong>You never pay, scan or enter a PIN to receive money,</strong> a refund or a prize. <a href="/guides/fake-upi-payments">How to spot a fake</a></p>
     </section>
