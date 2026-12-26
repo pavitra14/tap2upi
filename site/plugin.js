@@ -47,7 +47,7 @@ export function tap2upiSite() {
     config: () => ({
       build: {
         rollupOptions: {
-          input: [resolve(root, 'index.html'), resolve(root, 'pay/index.html'), resolve(root, 'tests/browser/index.html'), ...byFile.keys()],
+          input: [resolve(root, 'index.html'), resolve(root, 'pay/index.html'), ...byFile.keys()],
         },
       },
     }),

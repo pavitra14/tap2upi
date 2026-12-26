@@ -1,6 +1,7 @@
 // Opens the real pages in frames and checks what unit tests can't: sideways
 // scrolling, colour contrast, the Pay button on a small phone, blocked
-// scripts, and the forms. Run "npm run dev" and open /tests/browser/.
+// scripts, and the forms. It is served in development only: run "npm run dev"
+// and open /tests/browser/.
 // Add ?show=/path to look at one page at phone and desktop width.
 import { qrPng } from '../../src/qr.js';
 import { upiLink } from '../../src/lib/upi.js';
