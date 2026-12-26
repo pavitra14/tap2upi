@@ -72,10 +72,21 @@
 .qr__code svg { display: block; width: 100%; height: 100%; }
 .qr__figure figcaption { color: var(--ink-soft); font-size: var(--step--1); }
 
+/* Before you pay */
+.before { padding: 0 1.1rem; font-size: 0.9375rem; }
+.before h2 { margin: 0 0 0.4rem; font-size: var(--step-0); font-weight: 650; }
+.before ol { margin: 0; padding-left: 1.25rem; }
+.before li { margin-bottom: 0.3rem; color: var(--ink-soft); }
+.before li::marker { color: var(--ink); font-weight: 600; }
+.before__warning { margin: 0.75rem 0 0; color: var(--ink-soft); }
+.before__warning strong { color: var(--ink); font-weight: 650; }
+.before__warning a { white-space: nowrap; }
+
 /* Help */
+.more { display: flex; flex-direction: column; }
 .help { padding: 0 1.1rem; color: var(--ink-soft); font-size: var(--step--1); }
 .help summary { min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-.help__body { max-width: 34em; padding-bottom: 0.5rem; }
+.help__body { max-width: 34em; padding-bottom: 0.75rem; }
 .help__body p, .help__body ul { margin: 0.5rem 0; }
 .help__body ul { padding-left: 1.1rem; }
 
@@ -84,7 +95,12 @@
 .empty h1 { margin: 0 0 0.75rem; font-size: var(--step-2); font-weight: 600; font-stretch: 106%; text-wrap: balance; }
 .empty p { margin: 0.5rem auto; max-width: 26em; color: var(--ink-soft); }
 
-.pay-footer { margin-top: 2.5rem; font-size: var(--step--1); color: var(--ink-soft); }
+.pay-footer {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.1rem; margin-top: 2rem;
+  font-size: var(--step--1); color: var(--ink-soft);
+}
+.pay-footer a { display: flex; align-items: center; min-height: 44px; }
+.pay-footer a:first-child { flex-basis: 100%; justify-content: center; }
 
 /* Desktop: lead with the QR, since there is no UPI app on this screen. */
 @media (min-width: 900px) and (hover: hover) {

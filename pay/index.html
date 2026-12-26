@@ -6,8 +6,17 @@
   <title>Pay with UPI · Tap2Upi</title>
   <meta name="description" content="Pay with Google Pay, PhonePe, Paytm, BHIM or any UPI app.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#eef0ea" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101613" media="(prefers-color-scheme: dark)">
+  <!-- nginx/preview.js swaps in the amount and payee for these two. Other hosts show them as they are. -->
+  <meta property="og:title" content="Pay with UPI">
+  <meta property="og:description" content="Opens Google Pay, PhonePe, Paytm, BHIM or any UPI app. Check the name your app shows before you pay.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tap2Upi">
+  <meta property="og:image" content="%SITE_URL%/og-pay.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pay with UPI">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- @theme -->
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/anek-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
@@ -15,7 +24,7 @@
   <link rel="stylesheet" href="/src/pay.css">
 </head>
 <body class="pay">
-  <main class="sheet" id="sheet" aria-live="polite">
+  <main class="sheet" id="sheet">
     <noscript>
       <p class="empty">This pay page needs JavaScript to read the payment details from its link.</p>
     </noscript>
@@ -27,7 +36,7 @@
       <h1 class="payee__name"><span class="visually-hidden">Pay </span><span data-slot="name"></span></h1>
       <p class="payee__id">
         <span data-slot="vpa"></span>
-        <button type="button" class="chip" data-action="copy-vpa">Copy UPI ID</button>
+        <button type="button" class="chip" data-action="copy-vpa">Copy <span data-slot="id-word">UPI ID</span></button>
       </p>
     </header>
 
@@ -45,15 +54,29 @@
       <p class="amount__help" id="amount-help" data-slot="amount-help" hidden>Type an amount here, or later in your UPI app.</p>
     </section>
 
-    <section class="actions" data-platform-show="android desktop">
+    <section class="actions" data-show="android desktop">
       <a class="button button--primary" data-slot="pay-any" href="#">Pay with a UPI app</a>
-      <p class="hint hint--center">If your app blocks the payment, copy the UPI ID above and pay it from inside the app.</p>
+      <p class="hint hint--center" data-show="android">If your app blocks the payment, copy the <span data-slot="id-word">UPI ID</span> above and pay it from inside the app.</p>
+      <p class="hint hint--center" data-show="desktop">This button works on a phone, or where this computer has a UPI app.</p>
     </section>
 
-    <section class="actions" data-platform-show="ios" aria-labelledby="ios-heading">
+    <section class="actions" data-show="ios" aria-labelledby="ios-heading">
       <h2 class="section-label" id="ios-heading">Pay with</h2>
       <ul class="group" data-slot="apps"></ul>
-      <p class="hint">Only apps installed on this iPhone will open. If one blocks the payment, try another, or copy the UPI ID above and pay from inside the app.</p>
+      <p class="hint">Only apps installed on this iPhone will open. If one blocks the payment, try another, or copy the <span data-slot="id-word">UPI ID</span> above and pay from inside the app.</p>
+    </section>
+
+    <section class="before" aria-labelledby="before-heading">
+      <h2 id="before-heading">Before you pay</h2>
+      <ol>
+        <li data-show="android">Tap Pay and pick your UPI app.</li>
+        <li data-show="ios">Tap an app you have.</li>
+        <li data-show="desktop">Scan the QR code with the UPI app on your phone.</li>
+        <li>Check the name your app shows. It comes from the bank.<span data-show="named"> The name on this page was typed by whoever made the link.</span></li>
+        <li data-show="amount">Check the amount, then enter your PIN.</li>
+        <li data-show="open">Enter your PIN.</li>
+      </ol>
+      <p class="before__warning"><strong>You never pay, scan or enter a PIN to receive money,</strong> a refund or a prize. <a href="/guides/fake-upi-payments">How to spot a fake</a></p>
     </section>
 
     <details class="qr" data-slot="qr-details">
@@ -67,18 +90,32 @@
       </figure>
     </details>
 
-    <details class="help">
-      <summary>If the payment doesn't go through</summary>
-      <div class="help__body">
-        <p>Some UPI apps block payments that start from a link to a personal UPI ID. Google Pay may say a bank limit was reached and Paytm may cite its risk policy, even for small amounts. No money is taken. If that happens:</p>
-        <ul>
-          <li>Try a different UPI app.</li>
-          <li>Or copy the UPI ID above and pay it from inside your UPI app.</li>
-          <li>Or scan the QR code from another phone.</li>
-        </ul>
-        <p>Money goes straight from your UPI app to the payee's bank. This page never sees or holds it.</p>
-      </div>
-    </details>
+    <div class="more">
+      <details class="help">
+        <summary>If the payment doesn't go through</summary>
+        <div class="help__body">
+          <p data-show="upi">NPCI, which runs UPI, tells apps not to allow payments that start from a link to a personal UPI ID. Google Pay may say a bank limit was reached and Paytm may cite its risk policy, even for small amounts. No money is taken. If that happens:</p>
+          <p data-show="bank">This link pays a bank account, and some UPI apps may refuse that from a link. If that happens:</p>
+          <ul>
+            <li>Try a different UPI app.</li>
+            <li data-show="upi">Or copy the UPI ID above and pay it from inside your UPI app.</li>
+            <li data-show="bank">Or ask for the account number and IFSC, and use “bank transfer” inside your UPI app.</li>
+            <li>Or scan the QR code from another phone.</li>
+          </ul>
+          <p>Did money leave your account without arriving? <a href="/guides/failed-payments">What to do next</a>.</p>
+          <p>Is this your link? <a href="/guides/business-upi-id">Get a business UPI ID</a>, the kind that links are allowed for.</p>
+        </div>
+      </details>
+      <details class="help">
+        <summary>What this page sends to your UPI app</summary>
+        <div class="help__body">
+          <p>This is the exact link behind the Pay button. It only opens where a UPI app is installed.<span data-show="bank"> The account number is shortened here.</span></p>
+          <pre class="raw" tabindex="0"><code data-slot="raw"></code></pre>
+          <button type="button" class="chip" data-action="copy-raw">Copy UPI link</button>
+          <p>The money goes straight from your UPI app to the payee's bank. This page never sees or holds it.</p>
+        </div>
+      </details>
+    </div>
   </template>
 
   <template id="tpl-invalid">
@@ -90,7 +127,10 @@
   </template>
 
   <footer class="pay-footer">
-    <a href="/">Make your own pay link with Tap2Upi</a>
+    <a href="/">Make your own pay link</a>
+    <a href="/report" id="report">Report this link</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/terms">Terms</a>
   </footer>
 
   <div class="toast" role="status" id="toast"></div>
