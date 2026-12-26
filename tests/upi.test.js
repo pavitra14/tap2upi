@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  appLink, detectPlatform, formatAmount, initials, isValidUpiId,
-  normalizeAmount, parsePayParams, payPageLink, upiLink, upiQuery, validatePayment,
+  appLink, bankAccountId, detectPlatform, formatAmount, initials, isValidUpiId, normalizeAmount,
+  normalizeAmountOptions, parseBankAccountId, parsePayParams, parseShortLink, parseUpiLink, payPageLink,
+  privatePayLink, shortLink, upiLink, upiQuery, validateBankAccount, validatePayment,
 } from '../src/lib/upi.js';
 
 test('isValidUpiId accepts common UPI IDs', () => {
@@ -66,7 +67,7 @@ test('validatePayment reports each problem in plain words', () => {
   const bad = validatePayment({ pa: 'nope', pn: '', am: 'x' });
   assert.equal(bad.ok, false);
   assert.match(bad.errors.pa, /name@bank/);
-  assert.ok(bad.errors.pn);
+  assert.equal(bad.errors.pn, undefined);
   assert.ok(bad.errors.am);
   const good = validatePayment({ pa: ' Asha@OKAXIS ', pn: ' Asha   Rao ', am: '₹250', tn: 'x'.repeat(80) });
   assert.equal(good.ok, true);
@@ -82,8 +83,6 @@ test('detectPlatform and initials', () => {
   assert.equal(initials('asha'), 'A');
   assert.equal(initials(''), '₹');
 });
-
-import { normalizeAmountOptions, parseShortLink, shortLink } from '../src/lib/upi.js';
 
 test('normalizeAmountOptions accepts up to four amounts', () => {
   assert.deepEqual(normalizeAmountOptions('50, 100, ₹200'), ['50', '100', '200']);
@@ -119,5 +118,70 @@ test('parseShortLink ignores paths that are not short links', () => {
   assert.equal(parseShortLink('/asha@okaxis/abc'), null);
   assert.equal(parseShortLink('/asha@okaxis/250/extra'), null);
   assert.equal(parseShortLink('/%E0%A4%A'), null);
-  assert.deepEqual(parseShortLink('/Asha@OKAXIS/'), { pa: 'asha@okaxis', pn: 'asha@okaxis' });
+  assert.deepEqual(parseShortLink('/Asha@OKAXIS/'), { pa: 'asha@okaxis' });
+});
+
+test('the name is optional and left out of every link when empty', () => {
+  const { ok, value } = validatePayment({ pa: 'asha@okaxis', pn: '  ' });
+  assert.equal(ok, true);
+  assert.deepEqual(value, { pa: 'asha@okaxis', cu: 'INR' });
+  assert.equal(upiLink(value), 'upi://pay?pa=asha@okaxis&cu=INR');
+  assert.equal(appLink('gpay', value), 'tez://upi/pay?pa=asha@okaxis&cu=INR');
+  assert.equal(shortLink(value, 'https://example.com'), 'https://example.com/asha@okaxis');
+  assert.equal(payPageLink(value, 'https://example.com/pay'), 'https://example.com/pay?pa=asha@okaxis');
+  assert.equal(upiLink(validatePayment(parseShortLink('/asha@okaxis')).value), 'upi://pay?pa=asha@okaxis&cu=INR');
+});
+
+test('links that carry a name still pass it on', () => {
+  const { value } = validatePayment(parseShortLink('/asha@okaxis/250', '?n=Asha+Rao'));
+  assert.equal(upiLink(value), 'upi://pay?pa=asha@okaxis&pn=Asha%20Rao&am=250&cu=INR');
+});
+
+test('parseUpiLink reverses upiLink', () => {
+  const req = { pa: 'asha@okaxis', pn: 'Asha & Rao', am: '99.50', tn: 'Chai + cake' };
+  assert.deepEqual(parseUpiLink(upiLink(req)), req);
+  assert.deepEqual(parseUpiLink(upiLink({ pa: 'asha@okaxis' })), { pa: 'asha@okaxis' });
+});
+
+test('parseUpiLink copes with codes other people made', () => {
+  assert.deepEqual(parseUpiLink(' UPI://PAY?PA=Shop.1%40YBL&PN=Corner+Shop&am=0.00&mc=5411&tr=A1&mode=02&sign=xyz '),
+    { pa: 'shop.1@ybl', pn: 'Corner Shop', mc: '5411', tr: 'A1' });
+  assert.deepEqual(parseUpiLink('upi://pay?pa=a.b@ybl&am=abc'), { pa: 'a.b@ybl' });
+});
+
+test('parseUpiLink returns null for anything else', () => {
+  for (const text of ['', null, 'https://example.com/?pa=asha@okaxis', 'upi://pay', 'upi://pay?pn=Asha', 'upi://pay?pa=nope',
+    'upi://mandate?pa=asha@okaxis', 'javascript:alert(1)//upi://pay?pa=asha@okaxis', '00020101021126']) {
+    assert.equal(parseUpiLink(text), null, String(text));
+  }
+});
+
+test('validateBankAccount explains what is wrong', () => {
+  assert.deepEqual(validateBankAccount({ account: '1234 5678 9012', ifsc: ' hdfc0001234 ' }),
+    { ok: true, value: { account: '123456789012', ifsc: 'HDFC0001234' }, errors: {} });
+  assert.match(validateBankAccount({ account: '12345', ifsc: 'HDFC0001234' }).errors.account, /9 to 18 digits/);
+  assert.match(validateBankAccount({ account: '12345678901A', ifsc: 'HDFC0001234' }).errors.account, /9 to 18 digits/);
+  assert.match(validateBankAccount({ account: '123456789012', ifsc: 'HDFC001234' }).errors.ifsc, /This one has 10/);
+  assert.match(validateBankAccount({ account: '123456789012', ifsc: 'HDFC1001234' }).errors.ifsc, /a zero/);
+  assert.deepEqual(Object.keys(validateBankAccount().errors), ['account', 'ifsc']);
+});
+
+test('bank account addresses keep the IFSC in capitals and stay after the #', () => {
+  const pa = bankAccountId('1234-5678-9012', 'hdfc0001234');
+  assert.equal(pa, '123456789012@HDFC0001234.ifsc.npci');
+  assert.throws(() => bankAccountId('1', 'HDFC0001234'), /9 to 18 digits/);
+  const { ok, value } = validatePayment({ pa: '123456789012@hdfc0001234.IFSC.NPCI', am: '10' });
+  assert.equal(ok, true);
+  assert.equal(value.pa, pa);
+  const link = new URL(privatePayLink(value, 'https://example.com/pay'));
+  assert.equal(link.search, '');
+  assert.ok(!link.pathname.includes('1234'));
+  assert.deepEqual(parsePayParams(link.hash), { pa, am: '10' });
+});
+
+test('parseBankAccountId masks the number and ignores normal UPI IDs', () => {
+  assert.deepEqual(parseBankAccountId('123456789012@HDFC0001234.ifsc.npci'),
+    { account: '123456789012', ifsc: 'HDFC0001234', masked: '••••9012' });
+  assert.equal(parseBankAccountId('9876543210@ybl'), null);
+  assert.equal(parseBankAccountId(undefined), null);
 });

@@ -33,6 +33,9 @@ export const MAX_AMOUNT_OPTIONS = 4;
 
 const UPI_ID_RE = /^[a-z0-9][a-z0-9._-]{1,255}@[a-z][a-z0-9.-]{1,63}$/i;
 const AMOUNT_RE = /^\d{1,7}(\.\d{1,2})?$/;
+const IFSC_RE = /^[A-Z]{4}0[A-Z0-9]{6}$/;
+const ACCOUNT_RE = /^\d{9,18}$/;
+const BANK_ID_RE = /^(\d{9,18})@([a-z]{4}0[a-z0-9]{6})\.ifsc\.npci$/i;
 
 /**
  * Is this a well-formed UPI ID (also called a VPA), like `asha@okaxis`?
@@ -43,6 +46,58 @@ const AMOUNT_RE = /^\d{1,7}(\.\d{1,2})?$/;
  */
 export function isValidUpiId(value) {
   return typeof value === 'string' && UPI_ID_RE.test(value.trim());
+}
+
+/** Lower case, except the IFSC in a bank account address, which stays upper case. */
+function cleanId(value) {
+  const id = value.trim();
+  const bank = id.match(BANK_ID_RE);
+  return bank ? `${bank[1]}@${bank[2].toUpperCase()}.ifsc.npci` : id.toLowerCase();
+}
+
+/**
+ * Check a bank account number and IFSC and list problems in plain words.
+ *
+ * @param {{ account?: unknown, ifsc?: unknown }} input  Spaces and dashes are fine.
+ * @returns {{ ok: boolean, value: { account: string, ifsc: string }, errors: Record<string, string> }}
+ */
+export function validateBankAccount(input = {}) {
+  const account = String(input.account ?? '').replace(/[\s-]/g, '');
+  const ifsc = String(input.ifsc ?? '').replace(/\s/g, '').toUpperCase();
+  const errors = {};
+  if (!account) errors.account = 'Enter the bank account number.';
+  else if (!ACCOUNT_RE.test(account)) errors.account = 'An account number has 9 to 18 digits and nothing else.';
+  if (!ifsc) errors.ifsc = 'Enter the IFSC of the branch.';
+  else if (ifsc.length !== 11) errors.ifsc = `An IFSC has 11 characters, like HDFC0001234. This one has ${ifsc.length}.`;
+  else if (!IFSC_RE.test(ifsc)) errors.ifsc = 'An IFSC is four letters, a zero, then six letters or digits, like HDFC0001234.';
+  return { ok: Object.keys(errors).length === 0, value: { account, ifsc }, errors };
+}
+
+/**
+ * The address UPI uses for a bank account: "123456789012@HDFC0001234.ifsc.npci".
+ * Some UPI apps refuse it, so use a UPI ID whenever there is one.
+ *
+ * @param {string} account
+ * @param {string} ifsc
+ * @returns {string}
+ */
+export function bankAccountId(account, ifsc) {
+  const { ok, value, errors } = validateBankAccount({ account, ifsc });
+  if (!ok) throw new Error(errors.account || errors.ifsc);
+  return `${value.account}@${value.ifsc}.ifsc.npci`;
+}
+
+/**
+ * Split a bank account address into its parts, or return null for a normal UPI ID.
+ * `masked` is safe to show on a page: only the last four digits are left.
+ *
+ * @param {unknown} pa
+ * @returns {{ account: string, ifsc: string, masked: string }|null}
+ */
+export function parseBankAccountId(pa) {
+  const m = String(pa ?? '').trim().match(BANK_ID_RE);
+  if (!m) return null;
+  return { account: m[1], ifsc: m[2].toUpperCase(), masked: `••••${m[1].slice(-4)}` };
 }
 
 /**
@@ -112,7 +167,7 @@ function encode(value) {
 /**
  * @typedef {Object} PaymentRequest
  * @property {string} pa  Payee UPI ID, for example "asha@okaxis". Required.
- * @property {string} pn  Payee name shown in the app. Required.
+ * @property {string} [pn]  Payee name. Leave out to let the app show the bank's own record.
  * @property {string|number} [am]  Amount in rupees. Leave out to let the payer type it.
  * @property {string} [tn]  Note shown to both people, up to 50 characters.
  * @property {string[]} [ao]  Suggested amounts the payer can tap, when no amount is set. Not sent to UPI apps.
@@ -129,7 +184,7 @@ function encode(value) {
  */
 export function validatePayment(input = {}) {
   const errors = {};
-  const pa = String(input.pa ?? '').trim().toLowerCase();
+  const pa = cleanId(String(input.pa ?? ''));
   const pn = String(input.pn ?? '').trim().replace(/\s+/g, ' ').slice(0, MAX_NAME_LENGTH);
   const tn = String(input.tn ?? '').trim().replace(/\s+/g, ' ').slice(0, MAX_NOTE_LENGTH);
   const am = normalizeAmount(input.am);
@@ -137,12 +192,12 @@ export function validatePayment(input = {}) {
 
   if (!pa) errors.pa = 'Enter your UPI ID, like name@okaxis.';
   else if (!isValidUpiId(pa)) errors.pa = 'A UPI ID looks like name@bank, for example asha@okaxis.';
-  if (!pn) errors.pn = 'Enter the name people should see when they pay.';
   if (am === null) errors.am = 'Use a number with up to two decimals, like 250 or 99.50.';
   if (ao === null) errors.ao = `Use up to ${MAX_AMOUNT_OPTIONS} amounts separated by commas, like 50, 100, 200.`;
 
   /** @type {PaymentRequest} */
-  const value = { pa, pn, cu: 'INR' };
+  const value = { pa, cu: 'INR' };
+  if (pn) value.pn = pn;
   if (am) value.am = am;
   if (tn) value.tn = tn;
   if (!am && ao && ao.length) value.ao = ao;
@@ -202,6 +257,19 @@ export function payPageLink(request, base = 'https://tap2upi.pavitra.dev/pay') {
 }
 
 /**
+ * A pay page link that keeps every detail after the "#". Browsers never send
+ * that part to a server, so it stays out of access logs and proxies. Anyone who
+ * has the link can still read it. Use this for bank accounts.
+ *
+ * @param {PaymentRequest} request
+ * @param {string} [base] Where the pay page lives. Defaults to the public instance.
+ * @returns {string}
+ */
+export function privatePayLink(request, base = 'https://tap2upi.pavitra.dev/pay') {
+  return `${base}#${payQuery(request)}`;
+}
+
+/**
  * The query string a pay page link carries: pa, pn, am, tn and ao.
  *
  * @param {PaymentRequest} request
@@ -224,6 +292,8 @@ export function payQuery(request) {
  *   https://tap2upi.pavitra.dev/asha@okaxis?n=Asha+Rao&o=50,100,200
  *
  * The name is left out when it's the same as the UPI ID.
+ * For a bank account, use {@link privatePayLink} instead: a path shows the
+ * account number to every server on the way.
  *
  * @param {PaymentRequest} request
  * @param {string} [base] Site root. Defaults to the public instance.
@@ -260,7 +330,8 @@ export function parseShortLink(pathname, search = '') {
   const m = path.match(SHORT_PATH_RE);
   if (!m) return null;
   const params = new URLSearchParams(String(search || '').replace(/^\?/, ''));
-  const out = { pa: m[1].toLowerCase(), pn: params.get('n') || m[1].toLowerCase() };
+  const out = { pa: cleanId(m[1]) };
+  if (params.get('n')) out.pn = params.get('n');
   if (m[2]) out.am = m[2];
   if (params.get('t')) out.tn = params.get('t');
   if (params.get('o')) out.ao = params.get('o');
@@ -280,6 +351,25 @@ export function parsePayParams(search) {
     const v = params.get(k);
     if (v !== null) out[k] = v;
   }
+  return out;
+}
+
+/**
+ * Read a UPI link, such as the text inside a UPI QR code. The reverse of {@link upiLink}.
+ * Everything in it is text somebody else wrote: show it, never trust it.
+ *
+ * @param {unknown} text  "upi://pay?pa=asha@okaxis&am=250"
+ * @returns {Partial<PaymentRequest>|null} null when it isn't a UPI payment link.
+ */
+export function parseUpiLink(text) {
+  const m = String(text ?? '').trim().match(/^upi:\/\/pay\/?\?(.*)$/is);
+  if (!m) return null;
+  const params = new Map([...new URLSearchParams(m[1])].map(([k, v]) => [k.toLowerCase(), v.trim()]));
+  if (!isValidUpiId(params.get('pa'))) return null;
+  const out = { pa: cleanId(params.get('pa')) };
+  for (const k of ['pn', 'tn', 'mc', 'tr']) if (params.get(k)) out[k] = params.get(k);
+  const am = normalizeAmount(params.get('am'));
+  if (am) out.am = am;
   return out;
 }
 
