@@ -6,7 +6,7 @@
 }
 
 .sheet {
-  width: 100%; max-width: 26rem; flex: 1;
+  width: 100%; max-width: 26rem; flex: 1; min-width: 0;
   display: flex; flex-direction: column; gap: 1.75rem;
 }
 
@@ -78,6 +78,19 @@
 .help__body { max-width: 34em; padding-bottom: 0.5rem; }
 .help__body p, .help__body ul { margin: 0.5rem 0; }
 .help__body ul { padding-left: 1.1rem; }
+
+/* Direct UPI link */
+.direct-upi { padding: 0 1.1rem; color: var(--ink-soft); font-size: var(--step--1); min-width: 0; }
+.direct-upi summary { min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; cursor: pointer; }
+.direct-upi__body { padding-bottom: 0.5rem; display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; min-width: 0; }
+.direct-upi__body p { margin: 0; }
+.direct-upi__code {
+  width: 100%; max-width: 100%; margin: 0; padding: 0.75rem 0.85rem; max-height: 8rem; overflow: auto;
+  border-radius: 12px; background: var(--paper-raised); color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.78rem; line-height: 1.5;
+  white-space: pre-wrap; word-break: break-all; overflow-wrap: anywhere;
+}
 
 /* Empty and error */
 .empty { margin: auto 0; text-align: center; }

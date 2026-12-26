@@ -6,6 +6,8 @@ const fields = ['pa', 'pn', 'am', 'tn', 'ao'].map((id) => document.getElementByI
 const aoField = document.getElementById('ao-field');
 const embedCode = document.getElementById('embed-code');
 const embed = document.getElementById('embed');
+const directUpi = document.getElementById('direct-upi');
+const upiCode = document.getElementById('upi-link');
 const result = document.getElementById('result');
 const linkOut = document.getElementById('link');
 const copyBtn = document.getElementById('copy-link');
@@ -51,6 +53,12 @@ document.getElementById('copy-embed').addEventListener('click', async () => {
   toast(done ? 'Button code copied. Paste it into your site.' : 'Copy failed. Select the code and copy it.');
 });
 
+document.getElementById('copy-upi').addEventListener('click', async () => {
+  if (!current) return;
+  const done = await copy(upiCode.textContent);
+  toast(done ? 'UPI link copied. It only works where a UPI app is installed.' : 'Copy failed. Select the link and copy it.');
+});
+
 qrBtn.addEventListener('click', () => {
   if (!current) return;
   const a = document.createElement('a');
@@ -83,9 +91,13 @@ function render() {
   result.dataset.state = ok ? 'ready' : 'empty';
   linkOut.value = ok ? shortLink(value, base) : 'Fill in your UPI ID and name';
   embed.hidden = !ok;
+  directUpi.hidden = !ok;
   if (ok) {
     const label = value.am ? `Pay ₹${formatAmount(value.am)} with UPI` : 'Pay with UPI';
     embedCode.textContent = `<a href="${linkOut.value.replace(/&/g, '&amp;')}" target="_blank" rel="noopener" style="${btnStyle}">${label}</a>`;
+    upiCode.textContent = upiLink(value);
+  } else {
+    upiCode.textContent = '';
   }
   linkOut.tabIndex = ok ? 0 : -1;
   openLink.href = ok ? linkOut.value : '/pay';
