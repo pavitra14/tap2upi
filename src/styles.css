@@ -48,8 +48,10 @@
   --step-4: clamp(2.2rem, 6vw, 3.4rem);
 }
 
+/* Dark, from the device or from the switch in the header (see public/theme.js).
+   Keep the two lists the same. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --paper: #101613;
     --paper-raised: #18201b;
     --ink: #e8ece5;
@@ -62,6 +64,20 @@
     --ring: #8fd3b3;
   }
 }
+:root[data-theme='dark'] {
+  --paper: #101613;
+  --paper-raised: #18201b;
+  --ink: #e8ece5;
+  --ink-soft: #a2ada5;
+  --rule: #2b352f;
+  --marigold: #f2b43c;
+  --marigold-press: #ffc861;
+  --on-marigold: #1d1300;
+  --danger: #f08a73;
+  --ring: #8fd3b3;
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
 
 *,
 *::before,
@@ -117,6 +133,20 @@ a:hover { text-decoration-thickness: 2px; }
   box-shadow: inset 0 0 0 1px var(--rule);
   font: inherit; font-size: var(--step--1); font-weight: 600; cursor: pointer;
 }
+.text-button {
+  display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left;
+  text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; cursor: pointer;
+}
+.text-button:hover { text-decoration-thickness: 2px; }
+
+/* Raw links and other text that must stay inside its box. */
+.raw {
+  margin: 0.5rem 0; padding: 0.85rem; max-height: 9rem; overflow: auto; border-radius: 12px;
+  background: color-mix(in oklab, var(--paper), var(--ink) 6%); color: var(--ink);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.8125rem; line-height: 1.5;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+
 .chip:hover { box-shadow: inset 0 0 0 1px var(--ink-soft); }
 
 /* Grouped list, the way iOS settings and share sheets group choices. */

@@ -6,17 +6,43 @@
   "license": "MIT",
   "author": "Pavitra Behre (https://pavitra.dev)",
   "homepage": "https://tap2upi.pavitra.dev",
-  "repository": { "type": "git", "url": "git+https://github.com/pavitra14/tap2upi.git" },
-  "bugs": { "url": "https://github.com/pavitra14/tap2upi/issues" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pavitra14/tap2upi.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pavitra14/tap2upi/issues"
+  },
   "keywords": [
-    "upi", "upi-payment", "upi-link", "upi-deep-link", "upi-intent", "upi-qr", "payment-link",
-    "linktree", "link-in-bio", "google-pay", "gpay", "phonepe", "paytm", "bhim", "npci", "india", "qr-code"
+    "upi",
+    "upi-payment",
+    "upi-link",
+    "upi-deep-link",
+    "upi-intent",
+    "upi-qr",
+    "payment-link",
+    "linktree",
+    "link-in-bio",
+    "google-pay",
+    "gpay",
+    "phonepe",
+    "paytm",
+    "bhim",
+    "npci",
+    "india",
+    "qr-code"
   ],
-  "exports": { ".": "./src/lib/upi.js" },
+  "exports": {
+    ".": "./src/lib/upi.js"
+  },
   "main": "./src/lib/upi.js",
-  "files": ["src/lib/upi.js"],
+  "files": [
+    "src/lib/upi.js"
+  ],
   "sideEffects": false,
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -27,6 +53,8 @@
     "uqr": "^0.1.3"
   },
   "devDependencies": {
+    "jsqr": "^1.4.0",
+    "marked": "^18.4.4",
     "vite": "^8.4.5"
   }
 }
