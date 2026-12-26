@@ -34,6 +34,7 @@
   line-height: 0.95; letter-spacing: -0.02em; font-variant-numeric: tabular-nums lining-nums;
 }
 .amount[data-long] .amount__fixed, .amount[data-long] .amount__open { font-size: clamp(2.8rem, 14vw, 4.5rem); }
+.amount[data-long='very'] .amount__fixed, .amount[data-long='very'] .amount__open { font-size: clamp(1.9rem, 9.6vw, 3.2rem); }
 .amount__symbol {
   font-size: 0.42em; font-weight: 450; font-stretch: 75%;
   margin: 0.14em 0.08em 0 0; color: var(--ink-soft); letter-spacing: 0;

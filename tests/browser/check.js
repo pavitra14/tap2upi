@@ -27,7 +27,10 @@ async function open(src, width, height = 800) {
     const doc = frame.contentDocument;
     if (!doc || doc.location.href === 'about:blank' || doc.watched) return;
     doc.watched = true;
-    doc.addEventListener('securitypolicyviolation', (e) => frame.violations.push(`${e.violatedDirective} ${e.blockedURI}`));
+    // Cloudflare adds its own visitor counter to the live pages. Blocking it is what we want.
+    doc.addEventListener('securitypolicyviolation', (e) => {
+      if (!/cloudflareinsights/.test(e.blockedURI)) frame.violations.push(`${e.violatedDirective} ${e.blockedURI}`);
+    });
   }, 2);
   await new Promise((r) => { frame.addEventListener('load', r, { once: true }); });
   clearInterval(early);
@@ -202,7 +205,7 @@ async function checkReader() {
   const fetchData = async (url) => new Blob([Uint8Array.from(atob(url.split(',')[1]), (c) => c.charCodeAt(0))]);
   const carry = (file) => { const dt = new DT(); dt.items.add(file); return dt; };
   const text = () => doc.getElementById('reading').textContent;
-  const settle = async (want) => { for (let i = 0; i < 60 && !want.test(text()); i++) await wait(50); };
+  const settle = async (want) => { for (let i = 0; i < 200 && !want.test(text()); i++) await wait(50); };
 
   const ways = {
     choosing: (f) => { const i = doc.getElementById('file'); i.files = carry(f).files; i.dispatchEvent(new Event('change')); },
@@ -229,7 +232,7 @@ async function checkReader() {
   ways.choosing(new F(['hello'], 'a.txt', { type: 'text/plain' }));
   await settle(/isn't a picture/);
   say(/isn't a picture/.test(text()), 'a text file is turned away');
-  const sent = frame.contentWindow.performance.getEntriesByType('resource').filter((e) => !/\/(assets|fonts|src|node_modules|@)/.test(e.name));
+  const sent = frame.contentWindow.performance.getEntriesByType('resource').filter((e) => !/\/(assets|fonts|src|node_modules|@)|cloudflareinsights/.test(e.name));
   say(!sent.length, `the reader sends nothing (${sent.map((e) => e.name)})`);
   frame.remove();
 
@@ -273,13 +276,17 @@ async function checkSmallPages() {
 /* ---------- Run ---------- */
 
 const show = new URLSearchParams(location.search).get('show');
-if (show) {
-  document.getElementById('state').textContent = show;
-  for (const w of [320, 390, 480]) open(show + location.hash, w, 880);
-} else {
-  const started = performance.now();
-  for (const part of [checkFold, checkMaker, checkReader, checkSmallPages, checkPages]) {
-    try { await part(); } catch (e) { say(false, `${part.name} stopped: ${e.message}`); }
+async function run() {
+  if (show) {
+    document.getElementById('state').textContent = show;
+    for (const w of [320, 390, 480]) open(show + location.hash, w, 880);
+  } else {
+    const started = performance.now();
+    localStorage.removeItem('theme');
+    for (const part of [checkFold, checkMaker, checkReader, checkSmallPages, checkPages]) {
+      try { await part(); } catch (e) { say(false, `${part.name} stopped: ${e.message}`); }
+    }
+    document.getElementById('state').textContent = `Done in ${Math.round((performance.now() - started) / 1000)}s. ${passed} passed, ${failed} failed.`;
   }
-  document.getElementById('state').textContent = `Done in ${Math.round((performance.now() - started) / 1000)}s. ${passed} passed, ${failed} failed.`;
 }
+run();

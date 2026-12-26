@@ -98,7 +98,10 @@ function renderPay(req) {
   };
 
   const amountBox = node.querySelector('.amount');
-  const setLong = (text) => { amountBox.toggleAttribute('data-long', text.length > 5); };
+  const setLong = (text) => {
+    if (text.length > 5) amountBox.dataset.long = text.length > 9 ? 'very' : 'yes';
+    else delete amountBox.dataset.long;
+  };
 
   if (req.am) {
     $('amount').textContent = formatAmount(req.am);

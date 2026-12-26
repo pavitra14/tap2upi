@@ -20,7 +20,7 @@ A link to a bank account holds the full account number. It sits after a `#` in t
 
 ## Who else can see it
 
-- **Cloudflare** carries the traffic between you and our server. It sees your IP address and the full address of the page you open, pay links included, and handles them under [its own privacy policy](https://www.cloudflare.com/privacypolicy/). Your browser may also tell it when a page fails to load.
+- **Cloudflare** carries the traffic between you and our server. It sees your IP address and the full address of the page you open, pay links included, and handles them under [its own privacy policy](https://www.cloudflare.com/privacypolicy/). Your browser may also tell it when a page fails to load. Cloudflare can add its own visitor counter to pages it carries, and ours tell your browser not to load it.
 - **The app where you share a link**, such as WhatsApp or Linktree, sees the link. It may open it to make a preview.
 - **Your UPI app and the banks** get the payment details when you tap Pay. We don't hear whether you paid.
 
