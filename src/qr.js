@@ -1,5 +1,8 @@
 import { encode } from 'uqr';
 
+/** White space around the code, in modules. Scanners expect four. */
+const QUIET = 4;
+
 /**
  * Draw a QR code as an SVG string. Modules are drawn as one path so the
  * code stays crisp at any size and scans reliably.
@@ -10,7 +13,7 @@ import { encode } from 'uqr';
  */
 export function qrSvg(text, opts = {}) {
   const { data, size } = encode(text, { ecc: 'M', border: 0 });
-  const quiet = 2;
+  const quiet = QUIET;
   const total = size + quiet * 2;
   let d = '';
   for (let y = 0; y < size; y++) {
@@ -31,7 +34,7 @@ export function qrSvg(text, opts = {}) {
  */
 export function qrPng(text, px = 1024) {
   const { data, size } = encode(text, { ecc: 'M', border: 0 });
-  const quiet = 4;
+  const quiet = QUIET;
   const total = size + quiet * 2;
   const scale = Math.floor(px / total);
   const canvas = document.createElement('canvas');
