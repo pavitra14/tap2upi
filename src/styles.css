@@ -48,7 +48,7 @@
   --step-4: clamp(2.2rem, 6vw, 3.4rem);
 }
 
-/* Dark, from the device or from the switch in the header (see public/theme.js).
+/* Dark, from the device or from the switch in the header (see src/theme.js).
    Keep the two lists the same. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {

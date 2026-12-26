@@ -1,6 +1,7 @@
 // Turns the Markdown in docs/guides and site/pages into pages, fills in the
 // shared header, footer and maker, and writes sitemap.xml and robots.txt.
-import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { SITE_URL } from './config.js';
 import { footer, header, linkNotice, maker, themeHead } from './layout.js';
@@ -17,13 +18,19 @@ const homeMaker = () => maker({
 
 const PARTS = { theme: themeHead, header, footer, maker: homeMaker, site: () => SITE_URL };
 
-/** Fill in <!-- @name --> comments and %SITE_URL%. */
-export const fillIn = (html) => html
+// The theme script has to run before the first paint, so it can't be a module that
+// Vite bundles. Name it after its contents, so an old copy is never served from a cache.
+const themeJs = readFileSync(resolve(root, 'src/theme.js'), 'utf8');
+const themeFile = `assets/theme-${createHash('sha256').update(themeJs).digest('hex').slice(0, 8)}.js`;
+
+/** Fill in <!-- @name --> comments, %SITE_URL% and %THEME_JS%. */
+export const fillIn = (html, { dev = false } = {}) => html
   .replace(/<!-- @(\w+) -->/g, (_, name) => {
     if (!PARTS[name]) throw new Error(`Unknown page part "${name}"`);
     return PARTS[name]();
   })
-  .replaceAll('%SITE_URL%', SITE_URL);
+  .replaceAll('%SITE_URL%', SITE_URL)
+  .replaceAll('%THEME_JS%', dev ? '/src/theme.js' : `/${themeFile}`);
 
 const fileFor = (path) => resolve(root, `.${path}`, 'index.html');
 
@@ -49,9 +56,10 @@ export function tap2upiSite() {
     resolveId: (id) => (byFile.has(id) ? id : null),
     load: (id) => (byFile.has(id) ? byFile.get(id).render() : null),
 
-    transformIndexHtml: { order: 'pre', handler: fillIn },
+    transformIndexHtml: { order: 'pre', handler: (html, ctx) => fillIn(html, { dev: Boolean(ctx.server) }) },
 
     generateBundle() {
+      this.emitFile({ type: 'asset', fileName: themeFile, source: themeJs });
       const urls = ['/', ...pages.filter((p) => !p.noindex).map((p) => p.path)];
       this.emitFile({
         type: 'asset',

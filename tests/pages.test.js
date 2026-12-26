@@ -8,7 +8,7 @@ const file = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const pages = [
   { path: '/', html: fillIn(file('index.html')) },
   { path: '/pay', html: fillIn(file('pay/index.html')) },
-  ...loadPages().map((p) => ({ ...p, html: p.render() })),
+  ...loadPages().map((p) => ({ ...p, html: fillIn(p.render()) })),
 ];
 const paths = new Set(pages.map((p) => p.path));
 
@@ -27,6 +27,7 @@ test('links between pages lead somewhere', () => {
   for (const { path, html } of pages) {
     for (const [, href] of html.matchAll(/href="(\/[^"]*)"/g)) {
       const [to, hash] = href.split('#');
+      if (to.startsWith('/assets/')) continue;
       if (paths.has(to)) {
         if (hash && !hash.includes('=')) {
           const target = pages.find((p) => p.path === to);
@@ -41,7 +42,7 @@ test('links between pages lead somewhere', () => {
 
 test('nothing is left unfilled, and no page has an inline script or style', () => {
   for (const { path, html } of pages) {
-    assert.doesNotMatch(html, /\{\{|%SITE_URL%|<!-- @|undefined/, path);
+    assert.doesNotMatch(html, /\{\{|%[A-Z_]+%|<!-- @|undefined/, path);
     assert.doesNotMatch(html.replace(/<script type="application\/ld\+json">/g, ''), /<script>|<style|\sstyle="|\son\w+="/, path);
   }
 });

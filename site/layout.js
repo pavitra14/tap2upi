@@ -7,7 +7,7 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.char
 /** Goes in every <head>, before the styles, so a saved theme is set before the first paint. */
 export const themeHead = () => `<meta name="theme-color" content="#eef0ea" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#101613" media="(prefers-color-scheme: dark)">
-  <script src="/theme.js"></script>`;
+  <script src="%THEME_JS%"></script>`;
 
 export const head = ({ title, description, path, css = [], noindex }) => `
   <meta charset="utf-8">
